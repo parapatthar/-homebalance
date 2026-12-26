@@ -287,7 +287,7 @@
           <label class="block text-xs font-medium text-slate-500 mb-1.5">ประเภทรายการ *</label>
           <div class="grid grid-cols-2 gap-2">
             <button type="button" data-subtype="borrow" onclick="selectLoanSubType('borrow')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
-              📥 กู้ยืมมา (เป็นหนี้)
+              📥 กู้ยืมมา (เข้าเงินคงเหลือ)
             </button>
             <button type="button" data-subtype="repay" onclick="selectLoanSubType('repay')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
               💸 จ่ายคืนหนี้
@@ -296,7 +296,7 @@
               📤 ปล่อยกู้ (ให้ผู้อื่นกู้)
             </button>
             <button type="button" data-subtype="collect" onclick="selectLoanSubType('collect')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
-              💰 รับคืนเงินกู้
+              💰 รับคืนเงินกู้ (เข้าเงินคงเหลือ)
             </button>
           </div>
           <input type="hidden" id="loanSubType" value="borrow" required />
@@ -384,7 +384,7 @@
         <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-3.5 text-white shadow-md">
           <p class="text-[11px] text-slate-300">เงินคงเหลือพร้อมโยก</p>
           <h2 id="investAvailableCash" class="text-xl font-bold mt-1 text-emerald-400">฿0</h2>
-          <p class="text-[10px] text-slate-400 mt-1">รับ - จ่าย - โยกลงทุนสุทธิ</p>
+          <p class="text-[10px] text-slate-400 mt-1">รับ-จ่าย + เงินกู้สุทธิ - ลงทุนสุทธิ</p>
         </div>
         <div class="bg-gradient-to-br from-violet-600 to-purple-600 rounded-2xl p-3.5 text-white shadow-md">
           <p class="text-[11px] text-violet-100">พอร์ตลงทุนสะสมสุทธิ</p>
@@ -554,9 +554,9 @@
       <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
         <div class="flex justify-between items-center border-b border-slate-700 pb-3">
           <div>
-            <p class="text-xs text-slate-400">เงินสดคงเหลือสุทธิ <span id="repMemberLabel" class="text-indigo-300">(ทุกคน)</span></p>
+            <p class="text-xs text-slate-400">ยอดเงินคงเหลือสุทธิ <span id="repMemberLabel" class="text-indigo-300">(ทุกคน)</span></p>
             <h2 id="repNetBalance" class="text-2xl font-bold mt-0.5">฿0</h2>
-            <p id="repBeforeInvestText" class="text-[11px] text-slate-400 mt-0.5">รับ - จ่าย (ก่อนโยกลงทุน): ฿0</p>
+            <p id="repBeforeInvestText" class="text-[11px] text-slate-400 mt-0.5">รับ - จ่าย: ฿0</p>
           </div>
           <div class="text-right">
             <p class="text-[11px] text-slate-400">อัตราการออม/ลงทุน</p>
@@ -578,10 +578,10 @@
           <div class="bg-emerald-500/20 border border-emerald-400/20 rounded-lg px-2.5 py-1.5">💵 ถอนคืนลงทุน: <span id="repInvestOut" class="text-emerald-300 font-semibold">฿0</span></div>
         </div>
         <div id="repLoanSummaryRow" class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
-          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📥 กู้ยืมเข้า: <span id="repLoanBorrow" class="text-amber-300 font-semibold">฿0</span></div>
-          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้: <span id="repLoanRepay" class="text-rose-300 font-semibold">฿0</span></div>
-          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📤 ปล่อยกู้: <span id="repLoanLend" class="text-indigo-300 font-semibold">฿0</span></div>
-          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💰 รับคืนเงินกู้: <span id="repLoanCollect" class="text-emerald-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📥 กู้ยืมเข้า (+): <span id="repLoanBorrow" class="text-amber-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้ (-): <span id="repLoanRepay" class="text-rose-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📤 ปล่อยกู้ (-): <span id="repLoanLend" class="text-indigo-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💰 รับคืนเงินกู้ (+): <span id="repLoanCollect" class="text-emerald-300 font-semibold">฿0</span></div>
         </div>
       </div>
 
@@ -784,10 +784,10 @@
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">ประเภทเงินกู้</label>
             <select id="editSubType" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2">
-              <option value="borrow">📥 กู้ยืมมา (เป็นหนี้)</option>
+              <option value="borrow">📥 กู้ยืมมา (เข้าเงินคงเหลือ)</option>
               <option value="repay">💸 จ่ายคืนหนี้</option>
               <option value="lend">📤 ปล่อยกู้ (ให้ผู้อื่นกู้)</option>
-              <option value="collect">💰 รับคืนเงินกู้</option>
+              <option value="collect">💰 รับคืนเงินกู้ (เข้าเงินคงเหลือ)</option>
             </select>
           </div>
           <div>
@@ -957,6 +957,13 @@
       return '฿' + Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
+    function formatSignedMoney(num) {
+      const n = Number(num || 0);
+      if (n > 0) return '+' + formatMoney(n);
+      if (n < 0) return '-' + formatMoney(Math.abs(n));
+      return formatMoney(0);
+    }
+
     function escapeHtml(str) {
       return String(str || '').replace(/[&<>"']/g, m => ({
         '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
@@ -1113,19 +1120,40 @@
       return cats;
     }
 
+    // คำนวณยอดเงินสดคงเหลือสุทธิ (รวมกู้ยืมเข้า + รับคืนเงินกู้ - จ่ายคืนหนี้ - ปล่อยกู้ - โยกลงทุนสุทธิ)
     function getCashSummary() {
       let totalInc = 0, totalExp = 0, totalInvestIn = 0, totalInvestOut = 0;
+      let totalBorrow = 0, totalRepay = 0, totalLend = 0, totalCollect = 0;
+
       state.transactions.forEach(t => {
-        if (t.type === 'income') totalInc += t.amount;
-        else if (t.type === 'expense') totalExp += t.amount;
-        else if (t.type === 'invest') {
+        if (t.type === 'income') {
+          totalInc += t.amount;
+        } else if (t.type === 'expense') {
+          totalExp += t.amount;
+        } else if (t.type === 'invest') {
           if (t.subType === 'invest_out') totalInvestOut += t.amount;
           else totalInvestIn += t.amount;
+        } else if (t.type === 'loan') {
+          if (t.subType === 'borrow') totalBorrow += t.amount;
+          else if (t.subType === 'repay') totalRepay += t.amount;
+          else if (t.subType === 'lend') totalLend += t.amount;
+          else if (t.subType === 'collect') totalCollect += t.amount;
         }
       });
+
       const netInvested = totalInvestIn - totalInvestOut;
-      const availableCash = totalInc - totalExp - netInvested;
-      return { totalInc, totalExp, totalInvestIn, totalInvestOut, netInvested, availableCash };
+      const loanCashNet = (totalBorrow + totalCollect) - (totalRepay + totalLend);
+      const availableCash = (totalInc - totalExp) + loanCashNet - netInvested;
+
+      return {
+        totalInc,
+        totalExp,
+        totalInvestIn,
+        totalInvestOut,
+        netInvested,
+        loanCashNet,
+        availableCash
+      };
     }
 
     // ==================== INITIALIZATION ====================
@@ -1694,7 +1722,6 @@
         return;
       }
 
-      // แนบรูปถ้ามีการเลือกไว้
       const imgObj = state.pendingImages[type];
       if (imgObj && imgObj.base64) {
         payload.imageBase64 = imgObj.base64;
@@ -1759,7 +1786,6 @@
         memberSelect.value = 'ส่วนกลาง';
       }
 
-      // จัดการสถานะรูปสลิปเดิมในหน้าแก้ไข
       state.editRemoveReceipt = false;
       clearSelectedImage('edit');
       const existingInfo = document.getElementById('editExistingReceiptInfo');
@@ -2057,28 +2083,36 @@
       const investIn = invList.filter(t => t.subType !== 'invest_out').reduce((s, t) => s + t.amount, 0);
       const investOut = invList.filter(t => t.subType === 'invest_out').reduce((s, t) => s + t.amount, 0);
 
-      const beforeInvest = totalInc - totalExp;
-      const cashNet = beforeInvest - (investIn - investOut);
-      const savingRate = totalInc > 0 ? Math.round((beforeInvest / totalInc) * 100) : 0;
+      const loanBorrow = loanList.filter(t => t.subType === 'borrow').reduce((s, t) => s + t.amount, 0);
+      const loanRepay = loanList.filter(t => t.subType === 'repay').reduce((s, t) => s + t.amount, 0);
+      const loanLend = loanList.filter(t => t.subType === 'lend').reduce((s, t) => s + t.amount, 0);
+      const loanCollect = loanList.filter(t => t.subType === 'collect').reduce((s, t) => s + t.amount, 0);
+      const loanCashNet = (loanBorrow + loanCollect) - (loanRepay + loanLend);
 
-      document.getElementById('repMemberLabel').textContent = state.reportMember === 'all' ? '(ทุกคน)' : `(${state.reportMember})`;
+      const isAllMember = state.reportMember === 'all';
+      const incMinusExp = totalInc - totalExp;
+      const cashNet = incMinusExp + (isAllMember ? loanCashNet : 0) - (investIn - investOut);
+      const savingRate = totalInc > 0 ? Math.round((incMinusExp / totalInc) * 100) : 0;
+
+      document.getElementById('repMemberLabel').textContent = isAllMember ? '(ทุกคน)' : `(${state.reportMember})`;
       document.getElementById('repTotalIncome').textContent = formatMoney(totalInc);
       document.getElementById('repTotalExpense').textContent = formatMoney(totalExp);
       document.getElementById('repNetBalance').textContent = (cashNet < 0 ? '-' : '') + formatMoney(Math.abs(cashNet));
-      document.getElementById('repBeforeInvestText').textContent = `รับ - จ่าย (ก่อนโยกลงทุน): ${beforeInvest < 0 ? '-' : ''}${formatMoney(Math.abs(beforeInvest))}`;
+      document.getElementById('repBeforeInvestText').textContent = isAllMember
+        ? `รับ-จ่าย: ${formatSignedMoney(incMinusExp)} • กู้/คืนสุทธิ: ${formatSignedMoney(loanCashNet)}`
+        : `รับ-จ่าย (ก่อนโยกลงทุน): ${formatSignedMoney(incMinusExp)}`;
       document.getElementById('repSavingRate').textContent = `${savingRate}%`;
 
       document.getElementById('repInvestIn').textContent = formatMoney(investIn);
       document.getElementById('repInvestOut').textContent = formatMoney(investOut);
 
-      const isAllMember = state.reportMember === 'all';
       document.getElementById('repLoanSummaryRow').classList.toggle('hidden', !isAllMember);
       document.getElementById('breakdownLoanSection').classList.toggle('hidden', !isAllMember);
 
-      document.getElementById('repLoanBorrow').textContent = formatMoney(loanList.filter(t => t.subType === 'borrow').reduce((s, t) => s + t.amount, 0));
-      document.getElementById('repLoanRepay').textContent = formatMoney(loanList.filter(t => t.subType === 'repay').reduce((s, t) => s + t.amount, 0));
-      document.getElementById('repLoanLend').textContent = formatMoney(loanList.filter(t => t.subType === 'lend').reduce((s, t) => s + t.amount, 0));
-      document.getElementById('repLoanCollect').textContent = formatMoney(loanList.filter(t => t.subType === 'collect').reduce((s, t) => s + t.amount, 0));
+      document.getElementById('repLoanBorrow').textContent = formatMoney(loanBorrow);
+      document.getElementById('repLoanRepay').textContent = formatMoney(loanRepay);
+      document.getElementById('repLoanLend').textContent = formatMoney(loanLend);
+      document.getElementById('repLoanCollect').textContent = formatMoney(loanCollect);
 
       renderMemberSummaryBreakdown(periodList);
       renderReportChart(list);
