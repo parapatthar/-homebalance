@@ -1,638 +1,638 @@
-!DOCTYPE html
-html lang=th
-head
-  meta charset=UTF-8 
-  meta name=viewport content=width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover 
-  titleMyFinance - บันทึกรายรับ รายจ่าย เงินกู้title
-  script src=httpscdn.tailwindcss.comscript
-  script src=httpscdn.jsdelivr.netnpmchart.jsscript
-  link href=httpsfonts.googleapis.comcss2family=Noto+Sans+Thaiwght@300;400;500;600;700&display=swap rel=stylesheet 
-  style
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>MyFinance - บันทึกรายรับ รายจ่าย เงินกู้</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
     body {
-      font-family 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color #f3f4f6;
-      -webkit-tap-highlight-color transparent;
-      overscroll-behavior-y contain;
+      font-family: 'Noto Sans Thai', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f3f4f6;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: contain;
     }
     .pb-safe {
-      padding-bottom env(safe-area-inset-bottom, 16px);
+      padding-bottom: env(safe-area-inset-bottom, 16px);
     }
     @keyframes slideUp {
-      from { transform translateY(100%); opacity 0; }
-      to { transform translateY(0); opacity 1; }
+      from { transform: translateY(100%); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
     }
     .animate-slide-up {
-      animation slideUp 0.25s ease-out forwards;
+      animation: slideUp 0.25s ease-out forwards;
     }
-  style
-head
-body class=text-slate-800 antialiased pb-24
+  </style>
+</head>
+<body class="text-slate-800 antialiased pb-24">
 
-  !-- Top Header --
-  header class=sticky top-0 z-30 bg-white95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm
-    div class=flex items-center gap-2.5
-      div class=w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-sm
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2.2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z 
-        svg
-      div
-      div
-        h1 class=font-bold text-base leading-tight text-slate-900MyFinanceh1
-        p id=syncStatusText class=text-[11px] text-slate-500พร้อมใช้งานp
-      div
-    div
-    div class=flex items-center gap-1.5
-      button onclick=openCategoryModal() title=จัดการหมวดหมู่ class=p-2 rounded-xl bg-slate-100 hoverbg-slate-200 text-slate-700 activescale-95 transition
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z 
-        svg
-      button
-      button onclick=fetchAllData(true) title=ซิงค์ข้อมูล class=p-2 rounded-xl bg-slate-100 hoverbg-slate-200 text-slate-700 activescale-95 transition
-        svg id=refreshIcon class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15 
-        svg
-      button
-      button onclick=openSettingsModal() title=ตั้งค่า URL class=p-2 rounded-xl bg-slate-100 hoverbg-slate-200 text-slate-700 activescale-95 transition
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z 
-          path stroke-linecap=round stroke-linejoin=round d=M15 12a3 3 0 11-6 0 3 3 0 016 0z 
-        svg
-      button
-    div
-  header
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200 px-4 py-3 flex items-center justify-between shadow-sm">
+    <div class="flex items-center gap-2.5">
+      <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-600 to-blue-500 flex items-center justify-center text-white shadow-sm">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 6v12m-3-2.818l.879.659c1.171.879 3.07.879 4.242 0 1.172-.879 1.172-2.303 0-3.182C13.536 12.219 12.768 12 12 12c-.725 0-1.45-.22-2.003-.659-1.106-.879-1.106-2.303 0-3.182s2.9-.879 4.006 0l.415.33M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <div>
+        <h1 class="font-bold text-base leading-tight text-slate-900">MyFinance</h1>
+        <p id="syncStatusText" class="text-[11px] text-slate-500">พร้อมใช้งาน</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-1.5">
+      <button onclick="openCategoryModal()" title="จัดการหมวดหมู่" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z" />
+        </svg>
+      </button>
+      <button onclick="fetchAllData(true)" title="ซิงค์ข้อมูล" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+        <svg id="refreshIcon" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+        </svg>
+      </button>
+      <button onclick="openSettingsModal()" title="ตั้งค่า URL" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 active:scale-95 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z" />
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+      </button>
+    </div>
+  </header>
 
-  !-- Main Content Container --
-  main class=max-w-lg mx-auto px-4 pt-4 space-y-4
+  <!-- Main Content Container -->
+  <main class="max-w-lg mx-auto px-4 pt-4 space-y-4">
 
-    !-- Banner แจ้งเตือนเมื่อยังไม่ใส่ API URL --
-    div id=setupBanner class=hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-sm text-amber-900 shadow-sm
-      div class=font-bold flex items-center gap-2 mb-1
-        span⚠️ ยังไม่ได้เชื่อมต่อ Google Sheetsspan
-      div
-      p class=text-xs text-amber-800 mb-3กรุณานำ URL ของ Google Apps Script Web App มากรอกเพื่อเริ่มบันทึกข้อมูลp
-      button onclick=openSettingsModal() class=w-full py-2 bg-amber-600 text-white rounded-xl font-semibold text-xs shadow-sm activescale-95 transition
+    <!-- Banner แจ้งเตือนเมื่อยังไม่ใส่ API URL -->
+    <div id="setupBanner" class="hidden bg-amber-50 border border-amber-300 rounded-2xl p-4 text-sm text-amber-900 shadow-sm">
+      <div class="font-bold flex items-center gap-2 mb-1">
+        <span>⚠️ ยังไม่ได้เชื่อมต่อ Google Sheets</span>
+      </div>
+      <p class="text-xs text-amber-800 mb-3">กรุณานำ URL ของ Google Apps Script Web App มากรอกเพื่อเริ่มบันทึกข้อมูล</p>
+      <button onclick="openSettingsModal()" class="w-full py-2 bg-amber-600 text-white rounded-xl font-semibold text-xs shadow-sm active:scale-95 transition">
         ตั้งค่าลิงก์ Google Apps Script
-      button
-    div
+      </button>
+    </div>
 
-    !-- ==================== TAB 1 รายรับ ==================== --
-    section id=tab-income class=tab-section space-y-4
-      div class=bg-gradient-to-r from-emerald-600 to-teal-500 rounded-2xl p-4 text-white shadow-md flex justify-between items-center
-        div
-          p class=text-xs text-emerald-100รายรับเดือนนี้p
-          h2 id=incomeMonthTotal class=text-2xl font-bold mt-0.5฿0h2
-        div
-        div class=text-right
-          p class=text-[11px] text-emerald-100รวมทั้งหมดp
-          span id=incomeAllTotal class=text-sm font-bold฿0span
-        div
-      div
+    <!-- ==================== TAB 1: รายรับ ==================== -->
+    <section id="tab-income" class="tab-section space-y-4">
+      <div class="bg-gradient-to-r from-emerald-600 to-teal-500 rounded-2xl p-4 text-white shadow-md flex justify-between items-center">
+        <div>
+          <p class="text-xs text-emerald-100">รายรับเดือนนี้</p>
+          <h2 id="incomeMonthTotal" class="text-2xl font-bold mt-0.5">฿0</h2>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-emerald-100">รวมทั้งหมด</p>
+          <span id="incomeAllTotal" class="text-sm font-bold">฿0</span>
+        </div>
+      </div>
 
-      !-- ฟอร์มบันทึกรายรับ --
-      form onsubmit=handleAddTransaction(event, 'income') class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4
-        div class=flex items-center justify-between
-          h3 class=font-bold text-slate-800 flex items-center gap-2
-            span class=w-2.5 h-2.5 rounded-full bg-emerald-500span บันทึกรายรับใหม่
-          h3
-        div
+      <!-- ฟอร์มบันทึกรายรับ -->
+      <form onsubmit="handleAddTransaction(event, 'income')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500"></span> บันทึกรายรับใหม่
+          </h3>
+        </div>
 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1จำนวนเงิน (บาท) label
-          input type=number step=0.01 inputmode=decimal id=incAmount required placeholder=0.00
-            class=w-full text-2xl font-bold text-emerald-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focusoutline-none focusring-2 focusring-emerald-500 
-        div
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน (บาท) *</label>
+          <input type="number" step="0.01" inputmode="decimal" id="incAmount" required placeholder="0.00"
+            class="w-full text-2xl font-bold text-emerald-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
 
-        div
-          div class=flex items-center justify-between mb-1.5
-            label class=text-xs font-medium text-slate-500หมวดหมู่ label
-            button type=button onclick=openCategoryModal('income') class=text-xs text-emerald-600 font-semibold+ เพิ่มหมวดหมู่button
-          div
-          div id=incCategoryChips class=flex flex-wrap gap-2div
-          input type=hidden id=incCategory required 
-        div
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-500">หมวดหมู่ *</label>
+            <button type="button" onclick="openCategoryModal('income')" class="text-xs text-emerald-600 font-semibold">+ เพิ่มหมวดหมู่</button>
+          </div>
+          <div id="incCategoryChips" class="flex flex-wrap gap-2"></div>
+          <input type="hidden" id="incCategory" required />
+        </div>
 
-        div class=grid grid-cols-2 gap-3
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1วันที่ label
-            input type=date id=incDate required class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-emerald-500 
-          div
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1หมายเหตุlabel
-            input type=text id=incNote placeholder=รายละเอียดเพิ่มเติม class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-emerald-500 
-          div
-        div
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">วันที่ *</label>
+            <input type="date" id="incDate" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ</label>
+            <input type="text" id="incNote" placeholder="รายละเอียดเพิ่มเติม" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
+        </div>
 
-        button type=submit class=w-full py-3.5 bg-emerald-600 hoverbg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-200 activescale-[0.98] transition flex justify-center items-center gap-2
-          spanบันทึกรายรับspan
-        button
-      form
+        <button type="submit" class="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 text-white font-bold rounded-xl shadow-md shadow-emerald-200 active:scale-[0.98] transition flex justify-center items-center gap-2">
+          <span>บันทึกรายรับ</span>
+        </button>
+      </form>
 
-      !-- ประวัติรายรับทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) --
-      div class=space-y-2.5
-        div class=flex items-center justify-between px-1
-          h3 class=font-bold text-sm text-slate-700ประวัติรายรับ (แตะแก้ไขรายการเก่าได้)h3
-          span id=incListCount class=text-xs text-slate-4000 รายการspan
-        div
-        div class=flex gap-2
-          select id=incMonthFilter onchange=renderIncomeTabList() class=text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700
-            option value=allทุกเดือนoption
-          select
-          input type=text id=incSearch oninput=renderIncomeTabList() placeholder=ค้นหาหมวดหมู่  หมายเหตุ...
-            class=flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focusoutline-none focusring-2 focusring-emerald-500 
-        div
-        div id=incomeRecentList class=space-y-2div
-      div
-    section
+      <!-- ประวัติรายรับทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-bold text-sm text-slate-700">ประวัติรายรับ (แตะแก้ไขรายการเก่าได้)</h3>
+          <span id="incListCount" class="text-xs text-slate-400">0 รายการ</span>
+        </div>
+        <div class="flex gap-2">
+          <select id="incMonthFilter" onchange="renderIncomeTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">ทุกเดือน</option>
+          </select>
+          <input type="text" id="incSearch" oninput="renderIncomeTabList()" placeholder="ค้นหาหมวดหมู่ / หมายเหตุ..."
+            class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div id="incomeRecentList" class="space-y-2"></div>
+      </div>
+    </section>
 
-    !-- ==================== TAB 2 รายจ่าย ==================== --
-    section id=tab-expense class=tab-section hidden space-y-4
-      div class=bg-gradient-to-r from-rose-600 to-pink-500 rounded-2xl p-4 text-white shadow-md flex justify-between items-center
-        div
-          p class=text-xs text-rose-100รายจ่ายเดือนนี้p
-          h2 id=expenseMonthTotal class=text-2xl font-bold mt-0.5฿0h2
-        div
-        div class=text-right
-          p class=text-[11px] text-rose-100รวมทั้งหมดp
-          span id=expenseAllTotal class=text-sm font-bold฿0span
-        div
-      div
+    <!-- ==================== TAB 2: รายจ่าย ==================== -->
+    <section id="tab-expense" class="tab-section hidden space-y-4">
+      <div class="bg-gradient-to-r from-rose-600 to-pink-500 rounded-2xl p-4 text-white shadow-md flex justify-between items-center">
+        <div>
+          <p class="text-xs text-rose-100">รายจ่ายเดือนนี้</p>
+          <h2 id="expenseMonthTotal" class="text-2xl font-bold mt-0.5">฿0</h2>
+        </div>
+        <div class="text-right">
+          <p class="text-[11px] text-rose-100">รวมทั้งหมด</p>
+          <span id="expenseAllTotal" class="text-sm font-bold">฿0</span>
+        </div>
+      </div>
 
-      !-- ฟอร์มบันทึกรายจ่าย --
-      form onsubmit=handleAddTransaction(event, 'expense') class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4
-        div class=flex items-center justify-between
-          h3 class=font-bold text-slate-800 flex items-center gap-2
-            span class=w-2.5 h-2.5 rounded-full bg-rose-500span บันทึกรายจ่ายใหม่
-          h3
-        div
+      <!-- ฟอร์มบันทึกรายจ่าย -->
+      <form onsubmit="handleAddTransaction(event, 'expense')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-slate-800 flex items-center gap-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> บันทึกรายจ่ายใหม่
+          </h3>
+        </div>
 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1จำนวนเงิน (บาท) label
-          input type=number step=0.01 inputmode=decimal id=expAmount required placeholder=0.00
-            class=w-full text-2xl font-bold text-rose-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focusoutline-none focusring-2 focusring-rose-500 
-        div
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน (บาท) *</label>
+          <input type="number" step="0.01" inputmode="decimal" id="expAmount" required placeholder="0.00"
+            class="w-full text-2xl font-bold text-rose-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
 
-        div
-          div class=flex items-center justify-between mb-1.5
-            label class=text-xs font-medium text-slate-500หมวดหมู่ label
-            button type=button onclick=openCategoryModal('expense') class=text-xs text-rose-600 font-semibold+ เพิ่มหมวดหมู่button
-          div
-          div id=expCategoryChips class=flex flex-wrap gap-2div
-          input type=hidden id=expCategory required 
-        div
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-500">หมวดหมู่ *</label>
+            <button type="button" onclick="openCategoryModal('expense')" class="text-xs text-rose-600 font-semibold">+ เพิ่มหมวดหมู่</button>
+          </div>
+          <div id="expCategoryChips" class="flex flex-wrap gap-2"></div>
+          <input type="hidden" id="expCategory" required />
+        </div>
 
-        div class=grid grid-cols-2 gap-3
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1วันที่ label
-            input type=date id=expDate required class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-rose-500 
-          div
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1หมายเหตุlabel
-            input type=text id=expNote placeholder=รายละเอียดเพิ่มเติม class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-rose-500 
-          div
-        div
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">วันที่ *</label>
+            <input type="date" id="expDate" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ</label>
+            <input type="text" id="expNote" placeholder="รายละเอียดเพิ่มเติม" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          </div>
+        </div>
 
-        button type=submit class=w-full py-3.5 bg-rose-600 hoverbg-rose-700 text-white font-bold rounded-xl shadow-md shadow-rose-200 activescale-[0.98] transition flex justify-center items-center gap-2
-          spanบันทึกรายจ่ายspan
-        button
-      form
+        <button type="submit" class="w-full py-3.5 bg-rose-600 hover:bg-rose-700 text-white font-bold rounded-xl shadow-md shadow-rose-200 active:scale-[0.98] transition flex justify-center items-center gap-2">
+          <span>บันทึกรายจ่าย</span>
+        </button>
+      </form>
 
-      !-- ประวัติรายจ่ายทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) --
-      div class=space-y-2.5
-        div class=flex items-center justify-between px-1
-          h3 class=font-bold text-sm text-slate-700ประวัติรายจ่าย (แตะแก้ไขรายการเก่าได้)h3
-          span id=expListCount class=text-xs text-slate-4000 รายการspan
-        div
-        div class=flex gap-2
-          select id=expMonthFilter onchange=renderExpenseTabList() class=text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700
-            option value=allทุกเดือนoption
-          select
-          input type=text id=expSearch oninput=renderExpenseTabList() placeholder=ค้นหาหมวดหมู่  หมายเหตุ...
-            class=flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focusoutline-none focusring-2 focusring-rose-500 
-        div
-        div id=expenseRecentList class=space-y-2div
-      div
-    section
+      <!-- ประวัติรายจ่ายทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-bold text-sm text-slate-700">ประวัติรายจ่าย (แตะแก้ไขรายการเก่าได้)</h3>
+          <span id="expListCount" class="text-xs text-slate-400">0 รายการ</span>
+        </div>
+        <div class="flex gap-2">
+          <select id="expMonthFilter" onchange="renderExpenseTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">ทุกเดือน</option>
+          </select>
+          <input type="text" id="expSearch" oninput="renderExpenseTabList()" placeholder="ค้นหาหมวดหมู่ / หมายเหตุ..."
+            class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+        </div>
+        <div id="expenseRecentList" class="space-y-2"></div>
+      </div>
+    </section>
 
-    !-- ==================== TAB 3 เงินกู้ (กู้ยืม & จ่ายคืนหนี้เท่านั้น) ==================== --
-    section id=tab-loan class=tab-section hidden space-y-4
-      !-- สรุปยอดหนี้คงเหลือ --
-      div class=bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white shadow-md space-y-3
-        div class=flex justify-between items-start
-          div
-            p class=text-xs text-amber-100ยอดหนี้คงเหลือสุทธิ (ต้องจ่ายคืน)p
-            h2 id=loanDebtBalance class=text-3xl font-bold mt-0.5฿0h2
-          div
-          span class=text-[11px] bg-white20 px-2.5 py-1 rounded-full font-mediumเงินกู้ของฉันspan
-        div
-        div class=grid grid-cols-2 gap-2 pt-2 border-t border-white20 text-xs
-          div
-            span class=text-amber-100 block text-[11px]📥 กู้ยืมมาทั้งหมดspan
-            span id=loanTotalBorrowed class=font-bold text-sm฿0span
-          div
-          div
-            span class=text-amber-100 block text-[11px]💸 จ่ายคืนไปแล้วspan
-            span id=loanTotalRepaid class=font-bold text-sm฿0span
-          div
-        div
-      div
+    <!-- ==================== TAB 3: เงินกู้ (กู้ยืม & จ่ายคืนหนี้เท่านั้น) ==================== -->
+    <section id="tab-loan" class="tab-section hidden space-y-4">
+      <!-- สรุปยอดหนี้คงเหลือ -->
+      <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white shadow-md space-y-3">
+        <div class="flex justify-between items-start">
+          <div>
+            <p class="text-xs text-amber-100">ยอดหนี้คงเหลือสุทธิ (ต้องจ่ายคืน)</p>
+            <h2 id="loanDebtBalance" class="text-3xl font-bold mt-0.5">฿0</h2>
+          </div>
+          <span class="text-[11px] bg-white/20 px-2.5 py-1 rounded-full font-medium">เงินกู้ของฉัน</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/20 text-xs">
+          <div>
+            <span class="text-amber-100 block text-[11px]">📥 กู้ยืมมาทั้งหมด</span>
+            <span id="loanTotalBorrowed" class="font-bold text-sm">฿0</span>
+          </div>
+          <div>
+            <span class="text-amber-100 block text-[11px]">💸 จ่ายคืนไปแล้ว</span>
+            <span id="loanTotalRepaid" class="font-bold text-sm">฿0</span>
+          </div>
+        </div>
+      </div>
 
-      !-- ฟอร์มบันทึกเงินกู้ --
-      form onsubmit=handleAddTransaction(event, 'loan') class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4
-        h3 class=font-bold text-slate-800 flex items-center gap-2
-          span class=w-2.5 h-2.5 rounded-full bg-amber-500span บันทึกรายการเงินกู้
-        h3
+      <!-- ฟอร์มบันทึกเงินกู้ -->
+      <form onsubmit="handleAddTransaction(event, 'loan')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> บันทึกรายการเงินกู้
+        </h3>
 
-        !-- ประเภทเงินกู้ 2 รูปแบบ (เอารายการปล่อยกู้ออกแล้ว) --
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1.5ประเภทรายการ label
-          div class=grid grid-cols-2 gap-2
-            button type=button data-subtype=borrow onclick=selectLoanSubType('borrow') class=loan-sub-btn py-3 px-3 rounded-xl text-xs font-semibold border transition text-center
+        <!-- ประเภทเงินกู้ 2 รูปแบบ (เอารายการปล่อยกู้ออกแล้ว) -->
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">ประเภทรายการ *</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-subtype="borrow" onclick="selectLoanSubType('borrow')" class="loan-sub-btn py-3 px-3 rounded-xl text-xs font-semibold border transition text-center">
               📥 กู้ยืมมา (เพิ่มหนี้)
-            button
-            button type=button data-subtype=repay onclick=selectLoanSubType('repay') class=loan-sub-btn py-3 px-3 rounded-xl text-xs font-semibold border transition text-center
+            </button>
+            <button type="button" data-subtype="repay" onclick="selectLoanSubType('repay')" class="loan-sub-btn py-3 px-3 rounded-xl text-xs font-semibold border transition text-center">
               💸 จ่ายคืนหนี้ (ลดหนี้)
-            button
-          div
-          input type=hidden id=loanSubType value=borrow required 
-        div
+            </button>
+          </div>
+          <input type="hidden" id="loanSubType" value="borrow" required />
+        </div>
 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1จำนวนเงิน (บาท) label
-          input type=number step=0.01 inputmode=decimal id=loanAmount required placeholder=0.00
-            class=w-full text-2xl font-bold text-amber-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focusoutline-none focusring-2 focusring-amber-500 
-        div
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน (บาท) *</label>
+          <input type="number" step="0.01" inputmode="decimal" id="loanAmount" required placeholder="0.00"
+            class="w-full text-2xl font-bold text-amber-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1ชื่อเจ้าหนี้  สถาบันการเงิน label
-          input type=text list=contactSuggestions id=loanContact required placeholder=เช่น ธนาคาร, สินเชื่อ, บัตรกดเงินสด
-            class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-amber-500 
-          datalist id=contactSuggestionsdatalist
-        div
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">ชื่อเจ้าหนี้ / สถาบันการเงิน *</label>
+          <input type="text" list="contactSuggestions" id="loanContact" required placeholder="เช่น ธนาคาร, สินเชื่อ, บัตรกดเงินสด"
+            class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <datalist id="contactSuggestions"></datalist>
+        </div>
 
-        div
-          div class=flex items-center justify-between mb-1.5
-            label class=text-xs font-medium text-slate-500หมวดหมู่เงินกู้ label
-            button type=button onclick=openCategoryModal('loan') class=text-xs text-amber-600 font-semibold+ เพิ่มหมวดหมู่button
-          div
-          div id=loanCategoryChips class=flex flex-wrap gap-2div
-          input type=hidden id=loanCategory required 
-        div
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-500">หมวดหมู่เงินกู้ *</label>
+            <button type="button" onclick="openCategoryModal('loan')" class="text-xs text-amber-600 font-semibold">+ เพิ่มหมวดหมู่</button>
+          </div>
+          <div id="loanCategoryChips" class="flex flex-wrap gap-2"></div>
+          <input type="hidden" id="loanCategory" required />
+        </div>
 
-        div class=grid grid-cols-2 gap-3
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1วันที่ label
-            input type=date id=loanDate required class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-amber-500 
-          div
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1หมายเหตุlabel
-            input type=text id=loanNote placeholder=งวดที่  ดอกเบี้ย class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-amber-500 
-          div
-        div
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">วันที่ *</label>
+            <input type="date" id="loanDate" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ</label>
+            <input type="text" id="loanNote" placeholder="งวดที่ / ดอกเบี้ย" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+        </div>
 
-        button type=submit class=w-full py-3.5 bg-amber-600 hoverbg-amber-700 text-white font-bold rounded-xl shadow-md shadow-amber-200 activescale-[0.98] transition
+        <button type="submit" class="w-full py-3.5 bg-amber-600 hover:bg-amber-700 text-white font-bold rounded-xl shadow-md shadow-amber-200 active:scale-[0.98] transition">
           บันทึกรายการเงินกู้
-        button
-      form
+        </button>
+      </form>
 
-      !-- สรุปรายเจ้าหนี้ --
-      div class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5
-        h3 class=font-bold text-sm text-slate-700สรุปยอดหนี้คงค้างรายเจ้าหนี้h3
-        div id=loanContactSummary class=space-y-2 text-smdiv
-      div
+      <!-- สรุปรายเจ้าหนี้ -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <h3 class="font-bold text-sm text-slate-700">สรุปยอดหนี้คงค้างรายเจ้าหนี้</h3>
+        <div id="loanContactSummary" class="space-y-2 text-sm"></div>
+      </div>
 
-      !-- ประวัติรายการเงินกู้ทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) --
-      div class=space-y-2.5
-        div class=flex items-center justify-between px-1
-          h3 class=font-bold text-sm text-slate-700ประวัติเงินกู้ (แตะแก้ไขรายการเก่าได้)h3
-          span id=loanListCount class=text-xs text-slate-4000 รายการspan
-        div
-        div class=flex gap-2
-          select id=loanMonthFilter onchange=renderLoanTabList() class=text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700
-            option value=allทุกเดือนoption
-          select
-          input type=text id=loanSearch oninput=renderLoanTabList() placeholder=ค้นหาเจ้าหนี้  หมายเหตุ...
-            class=flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focusoutline-none focusring-2 focusring-amber-500 
-        div
-        div id=loanRecentList class=space-y-2div
-      div
-    section
+      <!-- ประวัติรายการเงินกู้ทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-bold text-sm text-slate-700">ประวัติเงินกู้ (แตะแก้ไขรายการเก่าได้)</h3>
+          <span id="loanListCount" class="text-xs text-slate-400">0 รายการ</span>
+        </div>
+        <div class="flex gap-2">
+          <select id="loanMonthFilter" onchange="renderLoanTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">ทุกเดือน</option>
+          </select>
+          <input type="text" id="loanSearch" oninput="renderLoanTabList()" placeholder="ค้นหาเจ้าหนี้ / หมายเหตุ..."
+            class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
+        </div>
+        <div id="loanRecentList" class="space-y-2"></div>
+      </div>
+    </section>
 
-    !-- ==================== TAB 4 รีพอร์ท ==================== --
-    section id=tab-report class=tab-section hidden space-y-4
-      !-- ตัวกรองช่วงเวลา --
-      div class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3
-        div class=flex items-center justify-between
-          h3 class=font-bold text-sm text-slate-800ตัวกรองช่วงเวลาh3
-          button onclick=exportCSV() class=text-xs bg-slate-100 hoverbg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1
+    <!-- ==================== TAB 4: รีพอร์ท ==================== -->
+    <section id="tab-report" class="tab-section hidden space-y-4">
+      <!-- ตัวกรองช่วงเวลา -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-800">ตัวกรองช่วงเวลา</h3>
+          <button onclick="exportCSV()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1">
             ⬇ ส่งออก CSV
-          button
-        div
+          </button>
+        </div>
 
-        div class=grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium
-          button onclick=setReportMode('month') id=mode-month class=report-mode-btn py-1.5 rounded-lg transitionรายเดือนbutton
-          button onclick=setReportMode('year') id=mode-year class=report-mode-btn py-1.5 rounded-lg transitionรายปีbutton
-          button onclick=setReportMode('custom') id=mode-custom class=report-mode-btn py-1.5 rounded-lg transitionกำหนดเองbutton
-          button onclick=setReportMode('all') id=mode-all class=report-mode-btn py-1.5 rounded-lg transitionทั้งหมดbutton
-        div
+        <div class="grid grid-cols-4 gap-1.5 bg-slate-100 p-1 rounded-xl text-xs font-medium">
+          <button onclick="setReportMode('month')" id="mode-month" class="report-mode-btn py-1.5 rounded-lg transition">รายเดือน</button>
+          <button onclick="setReportMode('year')" id="mode-year" class="report-mode-btn py-1.5 rounded-lg transition">รายปี</button>
+          <button onclick="setReportMode('custom')" id="mode-custom" class="report-mode-btn py-1.5 rounded-lg transition">กำหนดเอง</button>
+          <button onclick="setReportMode('all')" id="mode-all" class="report-mode-btn py-1.5 rounded-lg transition">ทั้งหมด</button>
+        </div>
 
-        div id=filterMonthWrap
-          input type=month id=reportMonth onchange=renderReport() class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 
-        div
-        div id=filterYearWrap class=hidden
-          select id=reportYear onchange=renderReport() class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2select
-        div
-        div id=filterCustomWrap class=hidden grid grid-cols-2 gap-2
-          div
-            label class=text-[10px] text-slate-500ตั้งแต่วันที่label
-            input type=date id=reportStart onchange=renderReport() class=w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 
-          div
-          div
-            label class=text-[10px] text-slate-500ถึงวันที่label
-            input type=date id=reportEnd onchange=renderReport() class=w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2 
-          div
-        div
-      div
+        <div id="filterMonthWrap">
+          <input type="month" id="reportMonth" onchange="renderReport()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2" />
+        </div>
+        <div id="filterYearWrap" class="hidden">
+          <select id="reportYear" onchange="renderReport()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2"></select>
+        </div>
+        <div id="filterCustomWrap" class="hidden grid grid-cols-2 gap-2">
+          <div>
+            <label class="text-[10px] text-slate-500">ตั้งแต่วันที่</label>
+            <input type="date" id="reportStart" onchange="renderReport()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2" />
+          </div>
+          <div>
+            <label class="text-[10px] text-slate-500">ถึงวันที่</label>
+            <input type="date" id="reportEnd" onchange="renderReport()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2" />
+          </div>
+        </div>
+      </div>
 
-      !-- สรุปภาพรวม --
-      div class=bg-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3
-        div class=flex justify-between items-center border-b border-slate-700 pb-3
-          div
-            p class=text-xs text-slate-400ยอดคงเหลือสุทธิ (รับ - จ่าย)p
-            h2 id=repNetBalance class=text-2xl font-bold mt-0.5฿0h2
-          div
-          div class=text-right
-            p class=text-[11px] text-slate-400อัตราการออมp
-            span id=repSavingRate class=text-sm font-bold text-emerald-4000%span
-          div
-        div
-        div class=grid grid-cols-2 gap-3 text-xs
-          div class=bg-white10 rounded-xl p-2.5
-            p class=text-slate-300รายรับรวมp
-            p id=repTotalIncome class=text-base font-bold text-emerald-400 mt-0.5฿0p
-          div
-          div class=bg-white10 rounded-xl p-2.5
-            p class=text-slate-300รายจ่ายรวมp
-            p id=repTotalExpense class=text-base font-bold text-rose-400 mt-0.5฿0p
-          div
-        div
-        div class=grid grid-cols-2 gap-2 text-xs pt-1 text-slate-300
-          div class=bg-white5 rounded-lg px-2.5 py-1.5📥 กู้ยืมเข้า span id=repLoanBorrow class=text-amber-300 font-semibold฿0spandiv
-          div class=bg-white5 rounded-lg px-2.5 py-1.5💸 จ่ายคืนหนี้ span id=repLoanRepay class=text-emerald-300 font-semibold฿0spandiv
-        div
-      div
+      <!-- สรุปภาพรวม -->
+      <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
+        <div class="flex justify-between items-center border-b border-slate-700 pb-3">
+          <div>
+            <p class="text-xs text-slate-400">ยอดคงเหลือสุทธิ (รับ - จ่าย)</p>
+            <h2 id="repNetBalance" class="text-2xl font-bold mt-0.5">฿0</h2>
+          </div>
+          <div class="text-right">
+            <p class="text-[11px] text-slate-400">อัตราการออม</p>
+            <span id="repSavingRate" class="text-sm font-bold text-emerald-400">0%</span>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-slate-300">รายรับรวม</p>
+            <p id="repTotalIncome" class="text-base font-bold text-emerald-400 mt-0.5">฿0</p>
+          </div>
+          <div class="bg-white/10 rounded-xl p-2.5">
+            <p class="text-slate-300">รายจ่ายรวม</p>
+            <p id="repTotalExpense" class="text-base font-bold text-rose-400 mt-0.5">฿0</p>
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-2 text-xs pt-1 text-slate-300">
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📥 กู้ยืมเข้า: <span id="repLoanBorrow" class="text-amber-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้: <span id="repLoanRepay" class="text-emerald-300 font-semibold">฿0</span></div>
+        </div>
+      </div>
 
-      !-- กราฟสัดส่วนแยกหมวดหมู่ --
-      div class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3
-        div class=flex items-center justify-between
-          h3 class=font-bold text-sm text-slate-800สัดส่วนแยกตามหมวดหมู่h3
-          div class=flex bg-slate-100 p-0.5 rounded-lg text-xs
-            button onclick=setChartType('expense') id=chartBtnExp class=px-2.5 py-1 rounded-md font-medium transitionรายจ่ายbutton
-            button onclick=setChartType('income') id=chartBtnInc class=px-2.5 py-1 rounded-md font-medium transitionรายรับbutton
-          div
-        div
-        div class=relative h-56 flex items-center justify-center
-          canvas id=reportChartcanvas
-          p id=chartEmptyText class=hidden text-xs text-slate-400 absoluteไม่มีข้อมูลสำหรับแสดงกราฟp
-        div
-      div
+      <!-- กราฟสัดส่วนแยกหมวดหมู่ -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <div class="flex items-center justify-between">
+          <h3 class="font-bold text-sm text-slate-800">สัดส่วนแยกตามหมวดหมู่</h3>
+          <div class="flex bg-slate-100 p-0.5 rounded-lg text-xs">
+            <button onclick="setChartType('expense')" id="chartBtnExp" class="px-2.5 py-1 rounded-md font-medium transition">รายจ่าย</button>
+            <button onclick="setChartType('income')" id="chartBtnInc" class="px-2.5 py-1 rounded-md font-medium transition">รายรับ</button>
+          </div>
+        </div>
+        <div class="relative h-56 flex items-center justify-center">
+          <canvas id="reportChart"></canvas>
+          <p id="chartEmptyText" class="hidden text-xs text-slate-400 absolute">ไม่มีข้อมูลสำหรับแสดงกราฟ</p>
+        </div>
+      </div>
 
-      !-- รีพอร์ทแยกหมวดหมู่แบบละเอียด (กดดูรายการย่อยได้) --
-      div class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4
-        h3 class=font-bold text-sm text-slate-800รายละเอียดแยกตามหมวดหมู่ (แตะเพื่อดูรายการย่อย)h3
+      <!-- รีพอร์ทแยกหมวดหมู่แบบละเอียด (กดดูรายการย่อยได้) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <h3 class="font-bold text-sm text-slate-800">รายละเอียดแยกตามหมวดหมู่ (แตะเพื่อดูรายการย่อย)</h3>
         
-        div
-          h4 class=text-xs font-bold text-rose-600 mb-2 flex items-center gap-1.5
-            span class=w-2 h-2 rounded-full bg-rose-500span หมวดหมู่รายจ่าย
-          h4
-          div id=breakdownExpense class=space-y-2div
-        div
+        <div>
+          <h4 class="text-xs font-bold text-rose-600 mb-2 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-rose-500"></span> หมวดหมู่รายจ่าย
+          </h4>
+          <div id="breakdownExpense" class="space-y-2"></div>
+        </div>
 
-        div class=border-t border-slate-100 pt-3
-          h4 class=text-xs font-bold text-emerald-600 mb-2 flex items-center gap-1.5
-            span class=w-2 h-2 rounded-full bg-emerald-500span หมวดหมู่รายรับ
-          h4
-          div id=breakdownIncome class=space-y-2div
-        div
+        <div class="border-t border-slate-100 pt-3">
+          <h4 class="text-xs font-bold text-emerald-600 mb-2 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-emerald-500"></span> หมวดหมู่รายรับ
+          </h4>
+          <div id="breakdownIncome" class="space-y-2"></div>
+        </div>
 
-        div class=border-t border-slate-100 pt-3
-          h4 class=text-xs font-bold text-amber-600 mb-2 flex items-center gap-1.5
-            span class=w-2 h-2 rounded-full bg-amber-500span หมวดหมู่เงินกู้
-          h4
-          div id=breakdownLoan class=space-y-2div
-        div
-      div
+        <div class="border-t border-slate-100 pt-3">
+          <h4 class="text-xs font-bold text-amber-600 mb-2 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-amber-500"></span> หมวดหมู่เงินกู้
+          </h4>
+          <div id="breakdownLoan" class="space-y-2"></div>
+        </div>
+      </div>
 
-      !-- ค้นหาและแก้ไขรายการย้อนหลังทั้งหมด --
-      div class=bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3
-        h3 class=font-bold text-sm text-slate-800รายการทั้งหมดในช่วงเวลา (แก้ไขลบย้อนหลัง)h3
-        div class=flex gap-2
-          input type=text id=reportSearch oninput=renderReportList() placeholder=ค้นหาหมวดหมู่, หมายเหตุ, เจ้าหนี้...
-            class=flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focusoutline-none focusring-2 focusring-indigo-500 
-          select id=reportTypeFilter onchange=renderReportList() class=text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2
-            option value=allทุกประเภทoption
-            option value=incomeรายรับoption
-            option value=expenseรายจ่ายoption
-            option value=loanเงินกู้option
-          select
-        div
-        div id=reportAllList class=space-y-2div
-      div
-    section
+      <!-- ค้นหาและแก้ไขรายการย้อนหลังทั้งหมด -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
+        <h3 class="font-bold text-sm text-slate-800">รายการทั้งหมดในช่วงเวลา (แก้ไข/ลบย้อนหลัง)</h3>
+        <div class="flex gap-2">
+          <input type="text" id="reportSearch" oninput="renderReportList()" placeholder="ค้นหาหมวดหมู่, หมายเหตุ, เจ้าหนี้..."
+            class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          <select id="reportTypeFilter" onchange="renderReportList()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
+            <option value="all">ทุกประเภท</option>
+            <option value="income">รายรับ</option>
+            <option value="expense">รายจ่าย</option>
+            <option value="loan">เงินกู้</option>
+          </select>
+        </div>
+        <div id="reportAllList" class="space-y-2"></div>
+      </div>
+    </section>
 
-  main
+  </main>
 
-  !-- Bottom Navigation Bar (Mobile First) --
-  nav class=fixed bottom-0 inset-x-0 z-30 bg-white95 backdrop-blur border-t border-slate-200 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.05)]
-    div class=max-w-lg mx-auto grid grid-cols-4 h-16
-      button onclick=switchTab('income') id=nav-income class=nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M12 4v16m8-8H4 
-        svg
-        span class=text-[11px] font-semiboldรายรับspan
-      button
-      button onclick=switchTab('expense') id=nav-expense class=nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M20 12H4 
-        svg
-        span class=text-[11px] font-semiboldรายจ่ายspan
-      button
-      button onclick=switchTab('loan') id=nav-loan class=nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4 
-        svg
-        span class=text-[11px] font-semiboldเงินกู้span
-      button
-      button onclick=switchTab('report') id=nav-report class=nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition
-        svg class=w-5 h-5 fill=none stroke=currentColor stroke-width=2 viewBox=0 0 24 24
-          path stroke-linecap=round stroke-linejoin=round d=M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z 
-        svg
-        span class=text-[11px] font-semiboldรีพอร์ทspan
-      button
-    div
-  nav
+  <!-- Bottom Navigation Bar (Mobile First) -->
+  <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
+    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
+      <button onclick="switchTab('income')" id="nav-income" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
+        </svg>
+        <span class="text-[11px] font-semibold">รายรับ</span>
+      </button>
+      <button onclick="switchTab('expense')" id="nav-expense" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
+        </svg>
+        <span class="text-[11px] font-semibold">รายจ่าย</span>
+      </button>
+      <button onclick="switchTab('loan')" id="nav-loan" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
+        </svg>
+        <span class="text-[11px] font-semibold">เงินกู้</span>
+      </button>
+      <button onclick="switchTab('report')" id="nav-report" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
+        </svg>
+        <span class="text-[11px] font-semibold">รีพอร์ท</span>
+      </button>
+    </div>
+  </nav>
 
-  !-- ==================== MODAL แก้ไขรายการย้อนหลัง ==================== --
-  div id=editModal class=hidden fixed inset-0 z-50 bg-black50 backdrop-blur-sm flex items-end smitems-center justify-center
-    div class=bg-white w-full max-w-lg rounded-t-3xl smrounded-3xl p-5 space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto
-      div class=flex items-center justify-between border-b border-slate-100 pb-3
-        h3 class=font-bold text-base text-slate-800✏️ แก้ไขรายการย้อนหลังh3
-        button onclick=closeEditModal() class=p-1.5 rounded-full bg-slate-100 text-slate-500✕button
-      div
-      form onsubmit=handleUpdateTransaction(event) class=space-y-3.5
-        input type=hidden id=editId 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1ประเภทหลักlabel
-          select id=editType onchange=onEditTypeChange() class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5
-            option value=incomeรายรับoption
-            option value=expenseรายจ่ายoption
-            option value=loanเงินกู้option
-          select
-        div
+  <!-- ==================== MODAL: แก้ไขรายการย้อนหลัง ==================== -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up max-h-[90vh] overflow-y-auto">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-800">✏️ แก้ไขรายการย้อนหลัง</h3>
+        <button onclick="closeEditModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <form onsubmit="handleUpdateTransaction(event)" class="space-y-3.5">
+        <input type="hidden" id="editId" />
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">ประเภทหลัก</label>
+          <select id="editType" onchange="onEditTypeChange()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+            <option value="income">รายรับ</option>
+            <option value="expense">รายจ่าย</option>
+            <option value="loan">เงินกู้</option>
+          </select>
+        </div>
 
-        div id=editLoanFields class=hidden space-y-3 bg-amber-5070 p-3 rounded-xl border border-amber-100
-          div
-            label class=block text-xs font-medium text-slate-600 mb-1ประเภทเงินกู้label
-            select id=editSubType class=w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2
-              option value=borrow📥 กู้ยืมมา (เพิ่มหนี้)option
-              option value=repay💸 จ่ายคืนหนี้ (ลดหนี้)option
-            select
-          div
-          div
-            label class=block text-xs font-medium text-slate-600 mb-1ชื่อเจ้าหนี้  สถาบันการเงินlabel
-            input type=text id=editContact class=w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2 
-          div
-        div
+        <div id="editLoanFields" class="hidden space-y-3 bg-amber-50/70 p-3 rounded-xl border border-amber-100">
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ประเภทเงินกู้</label>
+            <select id="editSubType" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2">
+              <option value="borrow">📥 กู้ยืมมา (เพิ่มหนี้)</option>
+              <option value="repay">💸 จ่ายคืนหนี้ (ลดหนี้)</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อเจ้าหนี้ / สถาบันการเงิน</label>
+            <input type="text" id="editContact" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2" />
+          </div>
+        </div>
 
-        div class=grid grid-cols-2 gap-3
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1จำนวนเงิน label
-            input type=number step=0.01 inputmode=decimal id=editAmount required class=w-full text-base font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 
-          div
-          div
-            label class=block text-xs font-medium text-slate-500 mb-1วันที่ label
-            input type=date id=editDate required class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 
-          div
-        div
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน *</label>
+            <input type="number" step="0.01" inputmode="decimal" id="editAmount" required class="w-full text-base font-bold bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">วันที่ *</label>
+            <input type="date" id="editDate" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+          </div>
+        </div>
 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1หมวดหมู่ label
-          select id=editCategory required class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5select
-        div
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">หมวดหมู่ *</label>
+          <select id="editCategory" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5"></select>
+        </div>
 
-        div
-          label class=block text-xs font-medium text-slate-500 mb-1หมายเหตุlabel
-          input type=text id=editNote class=w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 
-        div
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ</label>
+          <input type="text" id="editNote" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
+        </div>
 
-        div class=flex gap-2 pt-2
-          button type=button onclick=deleteFromEditModal() class=px-4 py-3 bg-rose-50 text-rose-600 font-bold rounded-xl text-sm
+        <div class="flex gap-2 pt-2">
+          <button type="button" onclick="deleteFromEditModal()" class="px-4 py-3 bg-rose-50 text-rose-600 font-bold rounded-xl text-sm">
             ลบรายการ
-          button
-          button type=submit class=flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl text-sm shadow-md
+          </button>
+          <button type="submit" class="flex-1 py-3 bg-indigo-600 text-white font-bold rounded-xl text-sm shadow-md">
             บันทึกการแก้ไข
-          button
-        div
-      form
-    div
-  div
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
 
-  !-- ==================== MODAL จัดการหมวดหมู่ ==================== --
-  div id=categoryModal class=hidden fixed inset-0 z-50 bg-black50 backdrop-blur-sm flex items-end smitems-center justify-center
-    div class=bg-white w-full max-w-lg rounded-t-3xl smrounded-3xl p-5 space-y-4 animate-slide-up max-h-[85vh] flex flex-col
-      div class=flex items-center justify-between border-b border-slate-100 pb-3
-        h3 class=font-bold text-base text-slate-800🏷️ จัดการหมวดหมู่h3
-        button onclick=closeCategoryModal() class=p-1.5 rounded-full bg-slate-100 text-slate-500✕button
-      div
+  <!-- ==================== MODAL: จัดการหมวดหมู่ ==================== -->
+  <div id="categoryModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 space-y-4 animate-slide-up max-h-[85vh] flex flex-col">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-800">🏷️ จัดการหมวดหมู่</h3>
+        <button onclick="closeCategoryModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500">✕</button>
+      </div>
 
-      form onsubmit=handleAddCategory(event) class=flex gap-2
-        select id=newCatType onchange=renderCategoryManagerList() class=text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 font-medium
-          option value=expenseรายจ่ายoption
-          option value=incomeรายรับoption
-          option value=loanเงินกู้option
-        select
-        input type=text id=newCatName required placeholder=ชื่อหมวดหมู่ใหม่...
-          class=flex-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focusoutline-none focusring-2 focusring-indigo-500 
-        button type=submit class=px-4 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-xs whitespace-nowrap
+      <form onsubmit="handleAddCategory(event)" class="flex gap-2">
+        <select id="newCatType" onchange="renderCategoryManagerList()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 font-medium">
+          <option value="expense">รายจ่าย</option>
+          <option value="income">รายรับ</option>
+          <option value="loan">เงินกู้</option>
+        </select>
+        <input type="text" id="newCatName" required placeholder="ชื่อหมวดหมู่ใหม่..."
+          class="flex-1 text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button type="submit" class="px-4 py-2.5 bg-indigo-600 text-white font-bold rounded-xl text-xs whitespace-nowrap">
           + เพิ่ม
-        button
-      form
+        </button>
+      </form>
 
-      div class=overflow-y-auto flex-1 space-y-2 pr-1 id=categoryManagerListdiv
-    div
-  div
+      <div class="overflow-y-auto flex-1 space-y-2 pr-1" id="categoryManagerList"></div>
+    </div>
+  </div>
 
-  !-- ==================== MODAL ตั้งค่า API URL ==================== --
-  div id=settingsModal class=hidden fixed inset-0 z-50 bg-black50 backdrop-blur-sm flex items-center justify-center p-4
-    div class=bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-xl
-      div class=flex items-center justify-between border-b border-slate-100 pb-3
-        h3 class=font-bold text-base text-slate-800⚙️ ตั้งค่า Google Sheets APIh3
-        button onclick=closeSettingsModal() class=p-1.5 rounded-full bg-slate-100 text-slate-500✕button
-      div
-      div class=space-y-3
-        p class=text-xs text-slate-500 leading-relaxed
-          นำ bWeb App URLb ที่ได้จากการ Deploy Google Apps Script มาวางที่นี่ (ระบบจะจดจำไว้ในเครื่องนี้)
-        p
-        input type=url id=apiUrlInput placeholder=httpsscript.google.commacross...exec
-          class=w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focusoutline-none focusring-2 focusring-indigo-500 
-        button onclick=saveApiUrl() class=w-full py-3 bg-indigo-600 text-white font-bold rounded-xl text-sm shadow-md
+  <!-- ==================== MODAL: ตั้งค่า API URL ==================== -->
+  <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md rounded-3xl p-5 space-y-4 shadow-xl">
+      <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+        <h3 class="font-bold text-base text-slate-800">⚙️ ตั้งค่า Google Sheets API</h3>
+        <button onclick="closeSettingsModal()" class="p-1.5 rounded-full bg-slate-100 text-slate-500">✕</button>
+      </div>
+      <div class="space-y-3">
+        <p class="text-xs text-slate-500 leading-relaxed">
+          นำ <b>Web App URL</b> ที่ได้จากการ Deploy Google Apps Script มาวางที่นี่ (ระบบจะจดจำไว้ในเครื่องนี้)
+        </p>
+        <input type="url" id="apiUrlInput" placeholder="https://script.google.com/macros/s/.../exec"
+          class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-3 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+        <button onclick="saveApiUrl()" class="w-full py-3 bg-indigo-600 text-white font-bold rounded-xl text-sm shadow-md">
           บันทึกและเชื่อมต่อข้อมูล
-        button
-      div
-    div
-  div
+        </button>
+      </div>
+    </div>
+  </div>
 
-  !-- Toast Notification --
-  div id=toast class=hidden fixed top-16 left-12 -translate-x-12 z-50 px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-lg transition-alldiv
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-lg transition-all"></div>
 
-  script
-     ==========================================
-     ตั้งค่า URL ของ Google Apps Script ที่นี่ (ถ้าใส่ตรงนี้แล้ว ไม่ต้องกรอกในหน้าเว็บซ้ำ)
-     ==========================================
-    const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwVJ-bHFHDZFee8TqOr-p5iRISBK285z-xQjhIm9chzzMD8PGT3grQsTGB7CovTWmeR/exec';
+  <script>
+    // ==========================================
+    // ตั้งค่า URL ของ Google Apps Script ที่นี่ (ถ้าใส่ตรงนี้แล้ว ไม่ต้องกรอกในหน้าเว็บซ้ำ)
+    // ==========================================
+    const DEFAULT_API_URL = '';
 
     let state = {
-      apiUrl localStorage.getItem('myfinance_api_url')  DEFAULT_API_URL,
-      activeTab 'income',
-      transactions [],
-      categories [],
-      reportMode 'month',
-      chartType 'expense',
-      chartInstance null,
-      showAllTabs { income false, expense false, loan false }
+      apiUrl: localStorage.getItem('myfinance_api_url') || DEFAULT_API_URL,
+      activeTab: 'income',
+      transactions: [],
+      categories: [],
+      reportMode: 'month',
+      chartType: 'expense',
+      chartInstance: null,
+      showAllTabs: { income: false, expense: false, loan: false }
     };
 
     const LOAN_LABELS = {
-      borrow { label 'กู้ยืมมา', badge 'bg-amber-100 text-amber-700' },
-      repay { label 'จ่ายคืนหนี้', badge 'bg-emerald-100 text-emerald-700' }
+      borrow: { label: 'กู้ยืมมา', badge: 'bg-amber-100 text-amber-700' },
+      repay: { label: 'จ่ายคืนหนี้', badge: 'bg-emerald-100 text-emerald-700' }
     };
 
     function getTodayISO() {
       const now = new Date();
-      const offset = now.getTimezoneOffset()  60000;
+      const offset = now.getTimezoneOffset() * 60000;
       return new Date(now.getTime() - offset).toISOString().split('T')[0];
     }
 
     function formatMoney(num) {
-      return '฿' + Number(num  0).toLocaleString('th-TH', { minimumFractionDigits 0, maximumFractionDigits 2 });
+      return '฿' + Number(num || 0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
     }
 
     function escapeHtml(str) {
-      return String(str  '').replace([&']g, m = ({
-        '&' '&amp;', '' '&lt;', '' '&gt;', '' '&quot;', ' '&#39;'
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
       }[m]));
     }
 
     function showToast(msg, isError = false) {
       const t = document.getElementById('toast');
       t.textContent = msg;
-      t.className = `fixed top-16 left-12 -translate-x-12 z-50 px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-lg ${isError  'bg-rose-600'  'bg-slate-800'}`;
+      t.className = `fixed top-16 left-1/2 -translate-x-1/2 z-50 px-4 py-2.5 rounded-full text-xs font-semibold text-white shadow-lg ${isError ? 'bg-rose-600' : 'bg-slate-800'}`;
       t.classList.remove('hidden');
       clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(() = t.classList.add('hidden'), 2800);
+      window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
-     ==================== INITIALIZATION ====================
-    window.addEventListener('DOMContentLoaded', () = {
+    // ==================== INITIALIZATION ====================
+    window.addEventListener('DOMContentLoaded', () => {
       const today = getTodayISO();
       document.getElementById('incDate').value = today;
       document.getElementById('expDate').value = today;
@@ -656,17 +656,17 @@ body class=text-slate-800 antialiased pb-24
 
     function seedOfflinePreview() {
       state.categories = [
-        { id '1', type 'income', name 'เงินเดือน' },
-        { id '2', type 'income', name 'ขายของธุรกิจ' },
-        { id '3', type 'expense', name 'อาหารเครื่องดื่ม' },
-        { id '4', type 'expense', name 'เดินทาง' },
-        { id '5', type 'loan', name 'กู้ยืมทั่วไป' },
-        { id '6', type 'loan', name 'สินเชื่อบัตรเครดิต' }
+        { id: '1', type: 'income', name: 'เงินเดือน' },
+        { id: '2', type: 'income', name: 'ขายของ/ธุรกิจ' },
+        { id: '3', type: 'expense', name: 'อาหาร/เครื่องดื่ม' },
+        { id: '4', type: 'expense', name: 'เดินทาง' },
+        { id: '5', type: 'loan', name: 'กู้ยืมทั่วไป' },
+        { id: '6', type: 'loan', name: 'สินเชื่อ/บัตรเครดิต' }
       ];
       renderAll();
     }
 
-     ==================== API COMMUNICATION ====================
+    // ==================== API COMMUNICATION ====================
     async function fetchAllData(showNotify = false) {
       if (!state.apiUrl) {
         openSettingsModal();
@@ -678,21 +678,21 @@ body class=text-slate-800 antialiased pb-24
       statusText.textContent = 'กำลังซิงค์ข้อมูล...';
 
       try {
-        const res = await fetch(`${state.apiUrl}action=getAll&t=${Date.now()}`);
+        const res = await fetch(`${state.apiUrl}?action=getAll&t=${Date.now()}`);
         const data = await res.json();
         if (data.status === 'success') {
-          state.transactions = data.transactions  [];
-          state.categories = data.categories  [];
+          state.transactions = data.transactions || [];
+          state.categories = data.categories || [];
           document.getElementById('setupBanner').classList.add('hidden');
-          statusText.textContent = 'ซิงค์ล่าสุด ' + new Date().toLocaleTimeString('th-TH', { hour '2-digit', minute '2-digit' });
+          statusText.textContent = 'ซิงค์ล่าสุด ' + new Date().toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' });
           renderAll();
           if (showNotify) showToast('อัปเดตข้อมูลล่าสุดแล้ว');
         } else {
-          throw new Error(data.message  'โหลดข้อมูลไม่สำเร็จ');
+          throw new Error(data.message || 'โหลดข้อมูลไม่สำเร็จ');
         }
       } catch (err) {
         statusText.textContent = 'เชื่อมต่อผิดพลาด';
-        showToast('เชื่อมต่อไม่สำเร็จ ' + err.message, true);
+        showToast('เชื่อมต่อไม่สำเร็จ: ' + err.message, true);
       } finally {
         icon.classList.remove('animate-spin');
       }
@@ -705,25 +705,25 @@ body class=text-slate-800 antialiased pb-24
         return null;
       }
       const res = await fetch(state.apiUrl, {
-        method 'POST',
-        body JSON.stringify(payload)
+        method: 'POST',
+        body: JSON.stringify(payload)
       });
       return await res.json();
     }
 
-     ==================== TAB NAVIGATION ====================
+    // ==================== TAB NAVIGATION ====================
     function switchTab(tab) {
       state.activeTab = tab;
-      document.querySelectorAll('.tab-section').forEach(el = el.classList.add('hidden'));
+      document.querySelectorAll('.tab-section').forEach(el => el.classList.add('hidden'));
       document.getElementById(`tab-${tab}`).classList.remove('hidden');
 
       const activeColors = {
-        income 'text-emerald-600',
-        expense 'text-rose-600',
-        loan 'text-amber-600',
-        report 'text-indigo-600'
+        income: 'text-emerald-600',
+        expense: 'text-rose-600',
+        loan: 'text-amber-600',
+        report: 'text-indigo-600'
       };
-      document.querySelectorAll('.nav-btn').forEach(btn = {
+      document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition';
       });
       const activeBtn = document.getElementById(`nav-${tab}`);
@@ -733,10 +733,10 @@ body class=text-slate-800 antialiased pb-24
       if (tab === 'report') {
         renderReport();
       }
-      window.scrollTo({ top 0, behavior 'smooth' });
+      window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-     ==================== RENDER FUNCTIONS ====================
+    // ==================== RENDER FUNCTIONS ====================
     function renderAll() {
       renderCategoryChips('income', 'incCategoryChips', 'incCategory', 'bg-emerald-600 text-white border-emerald-600');
       renderCategoryChips('expense', 'expCategoryChips', 'expCategory', 'bg-rose-600 text-white border-rose-600');
@@ -751,20 +751,20 @@ body class=text-slate-800 antialiased pb-24
     function renderCategoryChips(type, containerId, inputId, activeClass) {
       const container = document.getElementById(containerId);
       const hiddenInput = document.getElementById(inputId);
-      const cats = state.categories.filter(c = c.type === type);
+      const cats = state.categories.filter(c => c.type === type);
 
       let currentVal = hiddenInput.value;
-      if (!cats.some(c = c.name === currentVal) && cats.length  0) {
+      if (!cats.some(c => c.name === currentVal) && cats.length > 0) {
         currentVal = cats[0].name;
       }
       hiddenInput.value = currentVal;
 
-      container.innerHTML = cats.map(c = {
+      container.innerHTML = cats.map(c => {
         const isSelected = c.name === currentVal;
-        return `button type=button onclick=selectCategory('${type}', '${escapeHtml(c.name)}')
-          class=px-3 py-1.5 rounded-full text-xs font-medium border transition activescale-95 ${isSelected  activeClass  'bg-slate-50 text-slate-600 border-slate-200'}
+        return `<button type="button" onclick="selectCategory('${type}', '${escapeHtml(c.name)}')"
+          class="px-3 py-1.5 rounded-full text-xs font-medium border transition active:scale-95 ${isSelected ? activeClass : 'bg-slate-50 text-slate-600 border-slate-200'}">
           ${escapeHtml(c.name)}
-        button`;
+        </button>`;
       }).join('');
     }
 
@@ -783,7 +783,7 @@ body class=text-slate-800 antialiased pb-24
 
     function selectLoanSubType(subType) {
       document.getElementById('loanSubType').value = subType;
-      document.querySelectorAll('.loan-sub-btn').forEach(btn = {
+      document.querySelectorAll('.loan-sub-btn').forEach(btn => {
         if (btn.dataset.subtype === subType) {
           btn.className = 'loan-sub-btn py-3 px-3 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-50 text-amber-800 transition text-center shadow-sm';
         } else {
@@ -796,61 +796,61 @@ body class=text-slate-800 antialiased pb-24
       selectLoanSubType('repay');
       document.getElementById('loanContact').value = contactName;
       document.getElementById('loanAmount').focus();
-      window.scrollTo({ top 140, behavior 'smooth' });
-      showToast(`เลือกจ่ายคืนหนี้ ${contactName}`);
+      window.scrollTo({ top: 140, behavior: 'smooth' });
+      showToast(`เลือกจ่ายคืนหนี้: ${contactName}`);
     }
 
     function renderContactDatalist() {
-      const contacts = [...new Set(state.transactions.filter(t = t.type === 'loan' && t.contact).map(t = t.contact.trim()))];
-      document.getElementById('contactSuggestions').innerHTML = contacts.map(c = `option value=${escapeHtml(c)}`).join('');
+      const contacts = [...new Set(state.transactions.filter(t => t.type === 'loan' && t.contact).map(t => t.contact.trim()))];
+      document.getElementById('contactSuggestions').innerHTML = contacts.map(c => `<option value="${escapeHtml(c)}">`).join('');
     }
 
     function populateTabMonthFilters() {
       const configs = [
-        { type 'income', selectId 'incMonthFilter' },
-        { type 'expense', selectId 'expMonthFilter' },
-        { type 'loan', selectId 'loanMonthFilter' }
+        { type: 'income', selectId: 'incMonthFilter' },
+        { type: 'expense', selectId: 'expMonthFilter' },
+        { type: 'loan', selectId: 'loanMonthFilter' }
       ];
-      configs.forEach(({ type, selectId }) = {
+      configs.forEach(({ type, selectId }) => {
         const el = document.getElementById(selectId);
-        const prev = el.value  'all';
+        const prev = el.value || 'all';
         const months = [...new Set(
-          state.transactions.filter(t = t.type === type && t.date).map(t = t.date.substring(0, 7))
-        )].sort((a, b) = b.localeCompare(a));
+          state.transactions.filter(t => t.type === type && t.date).map(t => t.date.substring(0, 7))
+        )].sort((a, b) => b.localeCompare(a));
 
-        el.innerHTML = `option value=allทุกเดือน (ทั้งหมด)option` +
-          months.map(m = `option value=${m}เดือน ${m}option`).join('');
-        el.value = (prev === 'all'  months.includes(prev))  prev  'all';
+        el.innerHTML = `<option value="all">ทุกเดือน (ทั้งหมด)</option>` +
+          months.map(m => `<option value="${m}">เดือน ${m}</option>`).join('');
+        el.value = (prev === 'all' || months.includes(prev)) ? prev : 'all';
       });
     }
 
     function renderTabSummariesAndLists() {
       const thisMonth = getTodayISO().substring(0, 7);
 
-       สรุปรายรับ
-      const incList = state.transactions.filter(t = t.type === 'income');
-      const incMonthSum = incList.filter(t = t.date.startsWith(thisMonth)).reduce((s, t) = s + t.amount, 0);
-      const incAllSum = incList.reduce((s, t) = s + t.amount, 0);
+      // สรุปรายรับ
+      const incList = state.transactions.filter(t => t.type === 'income');
+      const incMonthSum = incList.filter(t => t.date.startsWith(thisMonth)).reduce((s, t) => s + t.amount, 0);
+      const incAllSum = incList.reduce((s, t) => s + t.amount, 0);
       document.getElementById('incomeMonthTotal').textContent = formatMoney(incMonthSum);
       document.getElementById('incomeAllTotal').textContent = formatMoney(incAllSum);
       renderIncomeTabList();
 
-       สรุปรายจ่าย
-      const expList = state.transactions.filter(t = t.type === 'expense');
-      const expMonthSum = expList.filter(t = t.date.startsWith(thisMonth)).reduce((s, t) = s + t.amount, 0);
-      const expAllSum = expList.reduce((s, t) = s + t.amount, 0);
+      // สรุปรายจ่าย
+      const expList = state.transactions.filter(t => t.type === 'expense');
+      const expMonthSum = expList.filter(t => t.date.startsWith(thisMonth)).reduce((s, t) => s + t.amount, 0);
+      const expAllSum = expList.reduce((s, t) => s + t.amount, 0);
       document.getElementById('expenseMonthTotal').textContent = formatMoney(expMonthSum);
       document.getElementById('expenseAllTotal').textContent = formatMoney(expAllSum);
       renderExpenseTabList();
 
-       สรุปเงินกู้ (เฉพาะกู้ยืมมา - จ่ายคืนหนี้)
-      const loanList = state.transactions.filter(t = t.type === 'loan');
+      // สรุปเงินกู้ (เฉพาะกู้ยืมมา - จ่ายคืนหนี้)
+      const loanList = state.transactions.filter(t => t.type === 'loan');
       let totalBorrowed = 0, totalRepaid = 0;
       const contactMap = {};
 
-      loanList.forEach(t = {
-        const contact = t.contact  'ไม่ระบุเจ้าหนี้';
-        if (!contactMap[contact]) contactMap[contact] = { borrowed 0, repaid 0 };
+      loanList.forEach(t => {
+        const contact = t.contact || 'ไม่ระบุเจ้าหนี้';
+        if (!contactMap[contact]) contactMap[contact] = { borrowed: 0, repaid: 0 };
 
         if (t.subType === 'borrow') {
           totalBorrowed += t.amount;
@@ -868,23 +868,23 @@ body class=text-slate-800 antialiased pb-24
       const contactEntries = Object.entries(contactMap);
       const summaryEl = document.getElementById('loanContactSummary');
       if (contactEntries.length === 0) {
-        summaryEl.innerHTML = 'p class=text-xs text-slate-400 text-center py-2ยังไม่มีรายการหนี้สินp';
+        summaryEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">ยังไม่มีรายการหนี้สิน</p>';
       } else {
-        summaryEl.innerHTML = contactEntries.map(([name, v]) = {
+        summaryEl.innerHTML = contactEntries.map(([name, v]) => {
           const remain = Math.max(0, v.borrowed - v.repaid);
-          return `div class=flex items-center justify-between py-2 border-b border-slate-50 lastborder-0 gap-2
-            div class=min-w-0
-              span class=font-semibold text-slate-700 text-xs block truncate${escapeHtml(name)}span
-              span class=text-[10px] text-slate-400กู้ ${formatMoney(v.borrowed)} • คืน ${formatMoney(v.repaid)}span
-            div
-            div class=flex items-center gap-1.5 shrink-0
-              ${remain  0
-                 `span class=text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lgค้าง ${formatMoney(remain)}span
-                   button type=button onclick=fillRepayForContact('${escapeHtml(name)}') class=text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg hoverbg-emerald-100จ่ายคืนbutton`
-                 `span class=text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lgชำระครบ ✓span`
+          return `<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0 gap-2">
+            <div class="min-w-0">
+              <span class="font-semibold text-slate-700 text-xs block truncate">${escapeHtml(name)}</span>
+              <span class="text-[10px] text-slate-400">กู้ ${formatMoney(v.borrowed)} • คืน ${formatMoney(v.repaid)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${remain > 0
+                ? `<span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">ค้าง ${formatMoney(remain)}</span>
+                   <button type="button" onclick="fillRepayForContact('${escapeHtml(name)}')" class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg hover:bg-emerald-100">จ่ายคืน</button>`
+                : `<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">ชำระครบ ✓</span>`
               }
-            div
-          div`;
+            </div>
+          </div>`;
         }).join('');
       }
 
@@ -893,8 +893,8 @@ body class=text-slate-800 antialiased pb-24
 
     function filterTabItems(type, monthFilterId, searchId) {
       const m = document.getElementById(monthFilterId).value;
-      const q = (document.getElementById(searchId).value  '').trim().toLowerCase();
-      return state.transactions.filter(t = {
+      const q = (document.getElementById(searchId).value || '').trim().toLowerCase();
+      return state.transactions.filter(t => {
         if (t.type !== type) return false;
         if (m !== 'all' && !t.date.startsWith(m)) return false;
         if (q) {
@@ -926,28 +926,28 @@ body class=text-slate-800 antialiased pb-24
     function renderPaginatedList(containerId, items, emptyText, tabKey) {
       const limit = 50;
       const showAll = state.showAllTabs[tabKey];
-      const displayItems = showAll  items  items.slice(0, limit);
+      const displayItems = showAll ? items : items.slice(0, limit);
       renderTransactionList(containerId, displayItems, emptyText);
 
-      if (!showAll && items.length  limit) {
+      if (!showAll && items.length > limit) {
         const container = document.getElementById(containerId);
         container.insertAdjacentHTML('beforeend', `
-          button type=button onclick=state.showAllTabs['${tabKey}']=true; renderTabSummariesAndLists();
-            class=w-full py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-indigo-600 hoverbg-slate-50 shadow-sm
+          <button type="button" onclick="state.showAllTabs['${tabKey}']=true; renderTabSummariesAndLists();"
+            class="w-full py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold text-indigo-600 hover:bg-slate-50 shadow-sm">
             แสดงรายการเก่าทั้งหมด (มีอีก ${items.length - limit} รายการ)
-          button
+          </button>
         `);
       }
     }
 
     function renderTransactionList(containerId, items, emptyText) {
       const container = document.getElementById(containerId);
-      if (!items  items.length === 0) {
-        container.innerHTML = `div class=bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-100${emptyText}div`;
+      if (!items || items.length === 0) {
+        container.innerHTML = `<div class="bg-white rounded-2xl p-6 text-center text-xs text-slate-400 border border-slate-100">${emptyText}</div>`;
         return;
       }
 
-      container.innerHTML = items.map(t = {
+      container.innerHTML = items.map(t => {
         let colorClass = 'text-slate-800';
         let prefix = '';
         let subBadge = '';
@@ -959,44 +959,44 @@ body class=text-slate-800 antialiased pb-24
           colorClass = 'text-rose-600';
           prefix = '-';
         } else if (t.type === 'loan') {
-          const info = LOAN_LABELS[t.subType]  LOAN_LABELS.borrow;
-          colorClass = t.subType === 'repay'  'text-emerald-600'  'text-amber-600';
-          prefix = t.subType === 'repay'  '-'  '+';
-          subBadge = `span class=text-[10px] px-1.5 py-0.5 rounded font-semibold ${info.badge}${info.label}span`;
+          const info = LOAN_LABELS[t.subType] || LOAN_LABELS.borrow;
+          colorClass = t.subType === 'repay' ? 'text-emerald-600' : 'text-amber-600';
+          prefix = t.subType === 'repay' ? '-' : '+';
+          subBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${info.badge}">${info.label}</span>`;
         }
 
         return `
-        div class=bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2
-          div class=min-w-0 flex-1
-            div class=flex items-center gap-1.5 flex-wrap
-              span class=font-bold text-sm text-slate-800 truncate${escapeHtml(t.category)}span
+        <div class="bg-white rounded-2xl p-3.5 shadow-sm border border-slate-100 flex items-center justify-between gap-2">
+          <div class="min-w-0 flex-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class="font-bold text-sm text-slate-800 truncate">${escapeHtml(t.category)}</span>
               ${subBadge}
-              ${t.contact  `span class=text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium${escapeHtml(t.contact)}span`  ''}
-            div
-            div class=text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 truncate
-              span${t.date}span
-              ${t.note  `span• ${escapeHtml(t.note)}span`  ''}
-            div
-          div
-          div class=flex items-center gap-2 shrink-0
-            span class=font-bold text-sm ${colorClass}${prefix}${formatMoney(t.amount)}span
-            button type=button onclick=openEditModal('${t.id}') class=px-2.5 py-1.5 rounded-xl bg-slate-100 hoverbg-indigo-50 text-slate-600 hovertext-indigo-600 text-[11px] font-semibold activescale-95 transition
+              ${t.contact ? `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${escapeHtml(t.contact)}</span>` : ''}
+            </div>
+            <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 truncate">
+              <span>${t.date}</span>
+              ${t.note ? `<span>• ${escapeHtml(t.note)}</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-bold text-sm ${colorClass}">${prefix}${formatMoney(t.amount)}</span>
+            <button type="button" onclick="openEditModal('${t.id}')" class="px-2.5 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-50 text-slate-600 hover:text-indigo-600 text-[11px] font-semibold active:scale-95 transition">
               ✏️ แก้ไข
-            button
-          div
-        div`;
+            </button>
+          </div>
+        </div>`;
       }).join('');
     }
 
-     ==================== ADD  EDIT  DELETE TRANSACTIONS ====================
+    // ==================== ADD / EDIT / DELETE TRANSACTIONS ====================
     async function handleAddTransaction(e, type) {
       e.preventDefault();
-      const btn = e.target.querySelector('button[type=submit]');
+      const btn = e.target.querySelector('button[type="submit"]');
       const originalText = btn.innerHTML;
       btn.disabled = true;
       btn.innerHTML = 'กำลังบันทึก...';
 
-      let payload = { action 'addTransaction', type };
+      let payload = { action: 'addTransaction', type };
       if (type === 'income') {
         payload.amount = document.getElementById('incAmount').value;
         payload.category = document.getElementById('incCategory').value;
@@ -1027,7 +1027,7 @@ body class=text-slate-800 antialiased pb-24
         const res = await postToApi(payload);
         if (res && res.status === 'success') {
           state.transactions.unshift(res.data);
-          state.transactions.sort((a, b) = b.date.localeCompare(a.date));
+          state.transactions.sort((a, b) => b.date.localeCompare(a.date));
           renderAll();
           if (type === 'income') {
             document.getElementById('incAmount').value = '';
@@ -1041,10 +1041,10 @@ body class=text-slate-800 antialiased pb-24
           }
           showToast('บันทึกรายการเรียบร้อย');
         } else {
-          showToast((res && res.message)  'เกิดข้อผิดพลาด', true);
+          showToast((res && res.message) || 'เกิดข้อผิดพลาด', true);
         }
       } catch (err) {
-        showToast('บันทึกไม่สำเร็จ ' + err.message, true);
+        showToast('บันทึกไม่สำเร็จ: ' + err.message, true);
       } finally {
         btn.disabled = false;
         btn.innerHTML = originalText;
@@ -1052,16 +1052,16 @@ body class=text-slate-800 antialiased pb-24
     }
 
     function openEditModal(id) {
-      const txn = state.transactions.find(t = t.id === id);
+      const txn = state.transactions.find(t => t.id === id);
       if (!txn) return;
 
       document.getElementById('editId').value = txn.id;
       document.getElementById('editType').value = txn.type;
       document.getElementById('editAmount').value = txn.amount;
       document.getElementById('editDate').value = txn.date;
-      document.getElementById('editNote').value = txn.note  '';
-      document.getElementById('editSubType').value = (txn.subType === 'repay')  'repay'  'borrow';
-      document.getElementById('editContact').value = txn.contact  '';
+      document.getElementById('editNote').value = txn.note || '';
+      document.getElementById('editSubType').value = (txn.subType === 'repay') ? 'repay' : 'borrow';
+      document.getElementById('editContact').value = txn.contact || '';
 
       onEditTypeChange(txn.category);
       document.getElementById('editModal').classList.remove('hidden');
@@ -1076,11 +1076,11 @@ body class=text-slate-800 antialiased pb-24
         loanFields.classList.add('hidden');
       }
 
-      const cats = state.categories.filter(c = c.type === type);
+      const cats = state.categories.filter(c => c.type === type);
       const selectEl = document.getElementById('editCategory');
-      let options = cats.map(c = `option value=${escapeHtml(c.name)}${escapeHtml(c.name)}option`);
-      if (preselectedCat && !cats.some(c = c.name === preselectedCat)) {
-        options.unshift(`option value=${escapeHtml(preselectedCat)}${escapeHtml(preselectedCat)}option`);
+      let options = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`);
+      if (preselectedCat && !cats.some(c => c.name === preselectedCat)) {
+        options.unshift(`<option value="${escapeHtml(preselectedCat)}">${escapeHtml(preselectedCat)}</option>`);
       }
       selectEl.innerHTML = options.join('');
       if (preselectedCat) selectEl.value = preselectedCat;
@@ -1095,37 +1095,37 @@ body class=text-slate-800 antialiased pb-24
       const id = document.getElementById('editId').value;
       const type = document.getElementById('editType').value;
       const payload = {
-        action 'updateTransaction',
+        action: 'updateTransaction',
         id,
         type,
-        subType type === 'loan'  document.getElementById('editSubType').value  '',
-        contact type === 'loan'  document.getElementById('editContact').value.trim()  '',
-        amount Number(document.getElementById('editAmount').value),
-        date document.getElementById('editDate').value,
-        category document.getElementById('editCategory').value,
-        note document.getElementById('editNote').value.trim()
+        subType: type === 'loan' ? document.getElementById('editSubType').value : '',
+        contact: type === 'loan' ? document.getElementById('editContact').value.trim() : '',
+        amount: Number(document.getElementById('editAmount').value),
+        date: document.getElementById('editDate').value,
+        category: document.getElementById('editCategory').value,
+        note: document.getElementById('editNote').value.trim()
       };
 
-      const btn = e.target.querySelector('button[type=submit]');
+      const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
       btn.textContent = 'กำลังบันทึก...';
 
       try {
         const res = await postToApi(payload);
         if (res && res.status === 'success') {
-          const idx = state.transactions.findIndex(t = t.id === id);
-          if (idx  -1) {
+          const idx = state.transactions.findIndex(t => t.id === id);
+          if (idx > -1) {
             state.transactions[idx] = { ...state.transactions[idx], ...payload };
-            state.transactions.sort((a, b) = b.date.localeCompare(a.date));
+            state.transactions.sort((a, b) => b.date.localeCompare(a.date));
           }
           closeEditModal();
           renderAll();
           showToast('แก้ไขรายการเรียบร้อย');
         } else {
-          showToast((res && res.message)  'แก้ไขไม่สำเร็จ', true);
+          showToast((res && res.message) || 'แก้ไขไม่สำเร็จ', true);
         }
       } catch (err) {
-        showToast('เกิดข้อผิดพลาด ' + err.message, true);
+        showToast('เกิดข้อผิดพลาด: ' + err.message, true);
       } finally {
         btn.disabled = false;
         btn.textContent = 'บันทึกการแก้ไข';
@@ -1134,24 +1134,24 @@ body class=text-slate-800 antialiased pb-24
 
     async function deleteFromEditModal() {
       const id = document.getElementById('editId').value;
-      if (!confirm('ยืนยันการลบรายการนี้ ข้อมูลจะถูกลบออกจาก Google Sheets ทันที')) return;
+      if (!confirm('ยืนยันการลบรายการนี้? ข้อมูลจะถูกลบออกจาก Google Sheets ทันที')) return;
 
       try {
-        const res = await postToApi({ action 'deleteTransaction', id });
+        const res = await postToApi({ action: 'deleteTransaction', id });
         if (res && res.status === 'success') {
-          state.transactions = state.transactions.filter(t = t.id !== id);
+          state.transactions = state.transactions.filter(t => t.id !== id);
           closeEditModal();
           renderAll();
           showToast('ลบรายการเรียบร้อย');
         } else {
-          showToast((res && res.message)  'ลบไม่สำเร็จ', true);
+          showToast((res && res.message) || 'ลบไม่สำเร็จ', true);
         }
       } catch (err) {
-        showToast('เกิดข้อผิดพลาด ' + err.message, true);
+        showToast('เกิดข้อผิดพลาด: ' + err.message, true);
       }
     }
 
-     ==================== CATEGORY MANAGER ====================
+    // ==================== CATEGORY MANAGER ====================
     function openCategoryModal(defaultType = 'expense') {
       document.getElementById('newCatType').value = defaultType;
       renderCategoryManagerList();
@@ -1164,17 +1164,17 @@ body class=text-slate-800 antialiased pb-24
 
     function renderCategoryManagerList() {
       const type = document.getElementById('newCatType').value;
-      const cats = state.categories.filter(c = c.type === type);
+      const cats = state.categories.filter(c => c.type === type);
       const container = document.getElementById('categoryManagerList');
       if (cats.length === 0) {
-        container.innerHTML = 'p class=text-xs text-slate-400 text-center py-4ยังไม่มีหมวดหมู่p';
+        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีหมวดหมู่</p>';
         return;
       }
-      container.innerHTML = cats.map(c = `
-        div class=flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100
-          span class=text-sm font-medium text-slate-700${escapeHtml(c.name)}span
-          button onclick=handleDeleteCategory('${c.id}') class=text-xs text-rose-500 hovertext-rose-700 font-semibold px-2 py-1ลบbutton
-        div
+      container.innerHTML = cats.map(c => `
+        <div class="flex items-center justify-between bg-slate-50 px-3.5 py-2.5 rounded-xl border border-slate-100">
+          <span class="text-sm font-medium text-slate-700">${escapeHtml(c.name)}</span>
+          <button onclick="handleDeleteCategory('${c.id}')" class="text-xs text-rose-500 hover:text-rose-700 font-semibold px-2 py-1">ลบ</button>
+        </div>
       `).join('');
     }
 
@@ -1184,11 +1184,11 @@ body class=text-slate-800 antialiased pb-24
       const name = document.getElementById('newCatName').value.trim();
       if (!name) return;
 
-      const btn = e.target.querySelector('button[type=submit]');
+      const btn = e.target.querySelector('button[type="submit"]');
       btn.disabled = true;
 
       try {
-        const res = await postToApi({ action 'addCategory', type, name });
+        const res = await postToApi({ action: 'addCategory', type, name });
         if (res && res.status === 'success') {
           state.categories.push(res.data);
           document.getElementById('newCatName').value = '';
@@ -1197,44 +1197,44 @@ body class=text-slate-800 antialiased pb-24
           selectCategory(type, name);
           showToast('เพิ่มหมวดหมู่เรียบร้อย');
         } else {
-          showToast((res && res.message)  'เพิ่มหมวดหมู่ไม่สำเร็จ', true);
+          showToast((res && res.message) || 'เพิ่มหมวดหมู่ไม่สำเร็จ', true);
         }
       } catch (err) {
-        showToast('เกิดข้อผิดพลาด ' + err.message, true);
+        showToast('เกิดข้อผิดพลาด: ' + err.message, true);
       } finally {
         btn.disabled = false;
       }
     }
 
     async function handleDeleteCategory(id) {
-      if (!confirm('ต้องการลบหมวดหมู่นี้ใช่หรือไม่ (รายการเก่าที่เคยบันทึกไว้จะยังคงอยู่)')) return;
+      if (!confirm('ต้องการลบหมวดหมู่นี้ใช่หรือไม่? (รายการเก่าที่เคยบันทึกไว้จะยังคงอยู่)')) return;
       try {
-        const res = await postToApi({ action 'deleteCategory', id });
+        const res = await postToApi({ action: 'deleteCategory', id });
         if (res && res.status === 'success') {
-          state.categories = state.categories.filter(c = c.id !== id);
+          state.categories = state.categories.filter(c => c.id !== id);
           renderCategoryManagerList();
           renderAll();
           showToast('ลบหมวดหมู่แล้ว');
         }
       } catch (err) {
-        showToast('ลบไม่สำเร็จ ' + err.message, true);
+        showToast('ลบไม่สำเร็จ: ' + err.message, true);
       }
     }
 
-     ==================== DETAILED REPORT ====================
+    // ==================== DETAILED REPORT ====================
     function populateYearSelect() {
       const years = new Set([new Date().getFullYear().toString()]);
-      state.transactions.forEach(t = { if (t.date) years.add(t.date.substring(0, 4)); });
-      const sorted = [...years].sort((a, b) = b.localeCompare(a));
+      state.transactions.forEach(t => { if (t.date) years.add(t.date.substring(0, 4)); });
+      const sorted = [...years].sort((a, b) => b.localeCompare(a));
       const select = document.getElementById('reportYear');
-      const current = select.value  sorted[0];
-      select.innerHTML = sorted.map(y = `option value=${y}ปี ${Number(y) + 543} (${y})option`).join('');
+      const current = select.value || sorted[0];
+      select.innerHTML = sorted.map(y => `<option value="${y}">ปี ${Number(y) + 543} (${y})</option>`).join('');
       select.value = current;
     }
 
     function setReportMode(mode, shouldRender = true) {
       state.reportMode = mode;
-      document.querySelectorAll('.report-mode-btn').forEach(btn = {
+      document.querySelectorAll('.report-mode-btn').forEach(btn => {
         btn.className = 'report-mode-btn py-1.5 rounded-lg transition text-slate-500';
       });
       document.getElementById(`mode-${mode}`).className = 'report-mode-btn py-1.5 rounded-lg transition bg-white text-indigo-600 font-bold shadow-sm';
@@ -1262,20 +1262,20 @@ body class=text-slate-800 antialiased pb-24
 
     function getFilteredTransactions() {
       const mode = state.reportMode;
-      return state.transactions.filter(t = {
+      return state.transactions.filter(t => {
         if (mode === 'month') {
           const m = document.getElementById('reportMonth').value;
-          return m  t.date.startsWith(m)  true;
+          return m ? t.date.startsWith(m) : true;
         }
         if (mode === 'year') {
           const y = document.getElementById('reportYear').value;
-          return y  t.date.startsWith(y)  true;
+          return y ? t.date.startsWith(y) : true;
         }
         if (mode === 'custom') {
           const s = document.getElementById('reportStart').value;
           const e = document.getElementById('reportEnd').value;
-          if (s && t.date  s) return false;
-          if (e && t.date  e) return false;
+          if (s && t.date < s) return false;
+          if (e && t.date > e) return false;
           return true;
         }
         return true;
@@ -1285,22 +1285,22 @@ body class=text-slate-800 antialiased pb-24
     function renderReport() {
       const list = getFilteredTransactions();
 
-      const incList = list.filter(t = t.type === 'income');
-      const expList = list.filter(t = t.type === 'expense');
-      const loanList = list.filter(t = t.type === 'loan');
+      const incList = list.filter(t => t.type === 'income');
+      const expList = list.filter(t => t.type === 'expense');
+      const loanList = list.filter(t => t.type === 'loan');
 
-      const totalInc = incList.reduce((s, t) = s + t.amount, 0);
-      const totalExp = expList.reduce((s, t) = s + t.amount, 0);
+      const totalInc = incList.reduce((s, t) => s + t.amount, 0);
+      const totalExp = expList.reduce((s, t) => s + t.amount, 0);
       const net = totalInc - totalExp;
-      const savingRate = totalInc  0  Math.round((net  totalInc)  100)  0;
+      const savingRate = totalInc > 0 ? Math.round((net / totalInc) * 100) : 0;
 
       document.getElementById('repTotalIncome').textContent = formatMoney(totalInc);
       document.getElementById('repTotalExpense').textContent = formatMoney(totalExp);
-      document.getElementById('repNetBalance').textContent = (net  0  '-'  '') + formatMoney(Math.abs(net));
+      document.getElementById('repNetBalance').textContent = (net < 0 ? '-' : '') + formatMoney(Math.abs(net));
       document.getElementById('repSavingRate').textContent = `${savingRate}%`;
 
-      document.getElementById('repLoanBorrow').textContent = formatMoney(loanList.filter(t = t.subType === 'borrow').reduce((s, t) = s + t.amount, 0));
-      document.getElementById('repLoanRepay').textContent = formatMoney(loanList.filter(t = t.subType === 'repay').reduce((s, t) = s + t.amount, 0));
+      document.getElementById('repLoanBorrow').textContent = formatMoney(loanList.filter(t => t.subType === 'borrow').reduce((s, t) => s + t.amount, 0));
+      document.getElementById('repLoanRepay').textContent = formatMoney(loanList.filter(t => t.subType === 'repay').reduce((s, t) => s + t.amount, 0));
 
       renderReportChart(list);
       renderCategoryBreakdown('breakdownExpense', expList, 'bg-rose-500', 'text-rose-600');
@@ -1310,10 +1310,10 @@ body class=text-slate-800 antialiased pb-24
     }
 
     function renderReportChart(list) {
-      const targetList = list.filter(t = t.type === state.chartType);
+      const targetList = list.filter(t => t.type === state.chartType);
       const grouped = {};
-      targetList.forEach(t = {
-        grouped[t.category] = (grouped[t.category]  0) + t.amount;
+      targetList.forEach(t => {
+        grouped[t.category] = (grouped[t.category] || 0) + t.amount;
       });
       const labels = Object.keys(grouped);
       const values = Object.values(grouped);
@@ -1333,24 +1333,24 @@ body class=text-slate-800 antialiased pb-24
       const palette = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#6366f1', '#14b8a6'];
       const ctx = document.getElementById('reportChart').getContext('2d');
       state.chartInstance = new Chart(ctx, {
-        type 'doughnut',
-        data {
+        type: 'doughnut',
+        data: {
           labels,
-          datasets [{
-            data values,
-            backgroundColor labels.map((_, i) = palette[i % palette.length]),
-            borderWidth 2,
-            borderColor '#ffffff'
+          datasets: [{
+            data: values,
+            backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+            borderWidth: 2,
+            borderColor: '#ffffff'
           }]
         },
-        options {
-          responsive true,
-          maintainAspectRatio false,
-          cutout '62%',
-          plugins {
-            legend {
-              position 'right',
-              labels { boxWidth 10, font { family 'Noto Sans Thai', size 11 } }
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          cutout: '62%',
+          plugins: {
+            legend: {
+              position: 'right',
+              labels: { boxWidth: 10, font: { family: 'Noto Sans Thai', size: 11 } }
             }
           }
         }
@@ -1360,64 +1360,64 @@ body class=text-slate-800 antialiased pb-24
     function renderCategoryBreakdown(containerId, items, barColor, textColor) {
       const container = document.getElementById(containerId);
       if (items.length === 0) {
-        container.innerHTML = 'p class=text-xs text-slate-400 py-1ไม่มีข้อมูลในช่วงเวลานี้p';
+        container.innerHTML = '<p class="text-xs text-slate-400 py-1">ไม่มีข้อมูลในช่วงเวลานี้</p>';
         return;
       }
 
-      const total = items.reduce((s, t) = s + t.amount, 0);
+      const total = items.reduce((s, t) => s + t.amount, 0);
       const grouped = {};
-      items.forEach(t = {
-        if (!grouped[t.category]) grouped[t.category] = { sum 0, txns [] };
+      items.forEach(t => {
+        if (!grouped[t.category]) grouped[t.category] = { sum: 0, txns: [] };
         grouped[t.category].sum += t.amount;
         grouped[t.category].txns.push(t);
       });
 
-      const sorted = Object.entries(grouped).sort((a, b) = b[1].sum - a[1].sum);
+      const sorted = Object.entries(grouped).sort((a, b) => b[1].sum - a[1].sum);
 
-      container.innerHTML = sorted.map(([cat, data], idx) = {
-        const pct = total  0  Math.round((data.sum  total)  100)  0;
+      container.innerHTML = sorted.map(([cat, data], idx) => {
+        const pct = total > 0 ? Math.round((data.sum / total) * 100) : 0;
         const detailId = `${containerId}_detail_${idx}`;
 
-        const subItemsHtml = data.txns.map(t = `
-          div class=flex items-center justify-between py-1.5 border-b border-slate-100 lastborder-0 text-xs
-            div class=min-w-0 flex-1 pr-2
-              div class=text-slate-600 truncate
-                span class=text-slate-400${t.date}span
-                ${t.contact  `• span class=font-medium${escapeHtml(t.contact)}span`  ''}
-                ${t.note  `• ${escapeHtml(t.note)}`  ''}
-              div
-            div
-            div class=flex items-center gap-2 shrink-0
-              span class=font-semibold text-slate-700${formatMoney(t.amount)}span
-              button onclick=openEditModal('${t.id}') class=text-indigo-600 font-mediumแก้ไขbutton
-            div
-          div
+        const subItemsHtml = data.txns.map(t => `
+          <div class="flex items-center justify-between py-1.5 border-b border-slate-100 last:border-0 text-xs">
+            <div class="min-w-0 flex-1 pr-2">
+              <div class="text-slate-600 truncate">
+                <span class="text-slate-400">${t.date}</span>
+                ${t.contact ? `• <span class="font-medium">${escapeHtml(t.contact)}</span>` : ''}
+                ${t.note ? `• ${escapeHtml(t.note)}` : ''}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <span class="font-semibold text-slate-700">${formatMoney(t.amount)}</span>
+              <button onclick="openEditModal('${t.id}')" class="text-indigo-600 font-medium">แก้ไข</button>
+            </div>
+          </div>
         `).join('');
 
         return `
-        div class=bg-slate-50 rounded-xl p-2.5 border border-slate-100
-          button type=button onclick=document.getElementById('${detailId}').classList.toggle('hidden') class=w-full text-left
-            div class=flex justify-between items-center text-xs mb-1.5
-              span class=font-bold text-slate-700${escapeHtml(cat)} span class=font-normal text-slate-400(${data.txns.length})spanspan
-              span class=font-bold ${textColor}${formatMoney(data.sum)} span class=text-slate-400 font-normal(${pct}%)spanspan
-            div
-            div class=w-full bg-slate-200 rounded-full h-1.5 overflow-hidden
-              div class=${barColor} h-1.5 rounded-full style=width ${pct}%div
-            div
-          button
-          div id=${detailId} class=hidden mt-2 pt-2 border-t border-slate-20070 space-y-1
+        <div class="bg-slate-50 rounded-xl p-2.5 border border-slate-100">
+          <button type="button" onclick="document.getElementById('${detailId}').classList.toggle('hidden')" class="w-full text-left">
+            <div class="flex justify-between items-center text-xs mb-1.5">
+              <span class="font-bold text-slate-700">${escapeHtml(cat)} <span class="font-normal text-slate-400">(${data.txns.length})</span></span>
+              <span class="font-bold ${textColor}">${formatMoney(data.sum)} <span class="text-slate-400 font-normal">(${pct}%)</span></span>
+            </div>
+            <div class="w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${pct}%"></div>
+            </div>
+          </button>
+          <div id="${detailId}" class="hidden mt-2 pt-2 border-t border-slate-200/70 space-y-1">
             ${subItemsHtml}
-          div
-        div`;
+          </div>
+        </div>`;
       }).join('');
     }
 
     function renderReportList(filteredOverride = null) {
-      const base = filteredOverride  getFilteredTransactions();
-      const q = (document.getElementById('reportSearch').value  '').trim().toLowerCase();
+      const base = filteredOverride || getFilteredTransactions();
+      const q = (document.getElementById('reportSearch').value || '').trim().toLowerCase();
       const typeFilter = document.getElementById('reportTypeFilter').value;
 
-      const finalItems = base.filter(t = {
+      const finalItems = base.filter(t => {
         if (typeFilter !== 'all' && t.type !== typeFilter) return false;
         if (q) {
           const text = `${t.category} ${t.note} ${t.contact} ${t.date}`.toLowerCase();
@@ -1436,18 +1436,18 @@ body class=text-slate-800 antialiased pb-24
         return;
       }
       const header = ['วันที่', 'ประเภท', 'ประเภทย่อย', 'หมวดหมู่', 'จำนวนเงิน', 'เจ้าหนี้', 'หมายเหตุ'];
-      const rows = list.map(t = [
+      const rows = list.map(t => [
         t.date,
-        t.type === 'income'  'รายรับ'  t.type === 'expense'  'รายจ่าย'  'เงินกู้',
-        t.subType  (LOAN_LABELS[t.subType].label  t.subType)  '',
-        `${(t.category  '').replace(g, '')}`,
+        t.type === 'income' ? 'รายรับ' : t.type === 'expense' ? 'รายจ่าย' : 'เงินกู้',
+        t.subType ? (LOAN_LABELS[t.subType]?.label || t.subType) : '',
+        `"${(t.category || '').replace(/"/g, '""')}"`,
         t.amount,
-        `${(t.contact  '').replace(g, '')}`,
-        `${(t.note  '').replace(g, '')}`
+        `"${(t.contact || '').replace(/"/g, '""')}"`,
+        `"${(t.note || '').replace(/"/g, '""')}"`
       ].join(','));
 
-      const csvContent = 'uFEFF' + [header.join(','), ...rows].join('n');
-      const blob = new Blob([csvContent], { type 'textcsv;charset=utf-8;' });
+      const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
       a.href = url;
@@ -1456,9 +1456,9 @@ body class=text-slate-800 antialiased pb-24
       URL.revokeObjectURL(url);
     }
 
-     ==================== SETTINGS MODAL ====================
+    // ==================== SETTINGS MODAL ====================
     function openSettingsModal() {
-      document.getElementById('apiUrlInput').value = state.apiUrl  '';
+      document.getElementById('apiUrlInput').value = state.apiUrl || '';
       document.getElementById('settingsModal').classList.remove('hidden');
     }
 
@@ -1468,7 +1468,7 @@ body class=text-slate-800 antialiased pb-24
 
     function saveApiUrl() {
       const url = document.getElementById('apiUrlInput').value.trim();
-      if (!url.startsWith('httpsscript.google.com')) {
+      if (!url.startsWith('https://script.google.com/')) {
         showToast('กรุณากรอก URL ของ Google Apps Script ให้ถูกต้อง', true);
         return;
       }
@@ -1477,6 +1477,6 @@ body class=text-slate-800 antialiased pb-24
       closeSettingsModal();
       fetchAllData(true);
     }
-  script
-body
-html
+  </script>
+</body>
+</html>
