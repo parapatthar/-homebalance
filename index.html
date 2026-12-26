@@ -213,26 +213,19 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 3: เงินกู้ (กู้ยืม & จ่ายคืนหนี้เท่านั้น) ==================== -->
+    <!-- ==================== TAB 3: เงินกู้ (กู้ยืม & ปล่อยกู้) ==================== -->
     <section id="tab-loan" class="tab-section hidden space-y-4">
-      <!-- สรุปยอดหนี้คงเหลือ -->
-      <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-4 text-white shadow-md space-y-3">
-        <div class="flex justify-between items-start">
-          <div>
-            <p class="text-xs text-amber-100">ยอดหนี้คงเหลือสุทธิ (ต้องจ่ายคืน)</p>
-            <h2 id="loanDebtBalance" class="text-3xl font-bold mt-0.5">฿0</h2>
-          </div>
-          <span class="text-[11px] bg-white/20 px-2.5 py-1 rounded-full font-medium">เงินกู้ของฉัน</span>
+      <!-- สรุปยอดหนี้คงเหลือ & ยอดปล่อยกู้คงค้าง -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-3.5 text-white shadow-md">
+          <p class="text-[11px] text-amber-100">หนี้คงค้าง (เรากู้มา)</p>
+          <h2 id="loanDebtBalance" class="text-xl font-bold mt-1">฿0</h2>
+          <p id="loanDebtSub" class="text-[10px] text-amber-100 mt-1">กู้ ฿0 • คืน ฿0</p>
         </div>
-        <div class="grid grid-cols-2 gap-2 pt-2 border-t border-white/20 text-xs">
-          <div>
-            <span class="text-amber-100 block text-[11px]">📥 กู้ยืมมาทั้งหมด</span>
-            <span id="loanTotalBorrowed" class="font-bold text-sm">฿0</span>
-          </div>
-          <div>
-            <span class="text-amber-100 block text-[11px]">💸 จ่ายคืนไปแล้ว</span>
-            <span id="loanTotalRepaid" class="font-bold text-sm">฿0</span>
-          </div>
+        <div class="bg-gradient-to-br from-indigo-600 to-blue-600 rounded-2xl p-3.5 text-white shadow-md">
+          <p class="text-[11px] text-indigo-100">ปล่อยกู้คงค้าง (ลูกหนี้)</p>
+          <h2 id="loanReceivableBalance" class="text-xl font-bold mt-1">฿0</h2>
+          <p id="loanReceivableSub" class="text-[10px] text-indigo-100 mt-1">ปล่อย ฿0 • รับ ฿0</p>
         </div>
       </div>
 
@@ -242,15 +235,21 @@
           <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> บันทึกรายการเงินกู้
         </h3>
 
-        <!-- ประเภทเงินกู้ 2 รูปแบบ (เอารายการปล่อยกู้ออกแล้ว) -->
+        <!-- ประเภทเงินกู้ 4 รูปแบบ -->
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1.5">ประเภทรายการ *</label>
           <div class="grid grid-cols-2 gap-2">
-            <button type="button" data-subtype="borrow" onclick="selectLoanSubType('borrow')" class="loan-sub-btn py-3 px-3 rounded-xl text-xs font-semibold border transition text-center">
-              📥 กู้ยืมมา (เพิ่มหนี้)
+            <button type="button" data-subtype="borrow" onclick="selectLoanSubType('borrow')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
+              📥 กู้ยืมมา (เป็นหนี้)
             </button>
-            <button type="button" data-subtype="repay" onclick="selectLoanSubType('repay')" class="loan-sub-btn py-3 px-3 rounded-xl text-xs font-semibold border transition text-center">
-              💸 จ่ายคืนหนี้ (ลดหนี้)
+            <button type="button" data-subtype="repay" onclick="selectLoanSubType('repay')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
+              💸 จ่ายคืนหนี้
+            </button>
+            <button type="button" data-subtype="lend" onclick="selectLoanSubType('lend')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
+              📤 ปล่อยกู้ (ให้ผู้อื่นกู้)
+            </button>
+            <button type="button" data-subtype="collect" onclick="selectLoanSubType('collect')" class="loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-left">
+              💰 รับคืนเงินกู้
             </button>
           </div>
           <input type="hidden" id="loanSubType" value="borrow" required />
@@ -263,8 +262,8 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">ชื่อเจ้าหนี้ / สถาบันการเงิน *</label>
-          <input type="text" list="contactSuggestions" id="loanContact" required placeholder="เช่น ธนาคาร, สินเชื่อ, บัตรกดเงินสด"
+          <label class="block text-xs font-medium text-slate-500 mb-1">ชื่อเจ้าหนี้ / ลูกหนี้ / สถาบัน *</label>
+          <input type="text" list="contactSuggestions" id="loanContact" required placeholder="เช่น ธนาคาร, นาย ก., บัตรกดเงินสด"
             class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-amber-500" />
           <datalist id="contactSuggestions"></datalist>
         </div>
@@ -294,9 +293,9 @@
         </button>
       </form>
 
-      <!-- สรุปรายเจ้าหนี้ -->
+      <!-- สรุปรายบุคคล (เจ้าหนี้ / ลูกหนี้) -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
-        <h3 class="font-bold text-sm text-slate-700">สรุปยอดหนี้คงค้างรายเจ้าหนี้</h3>
+        <h3 class="font-bold text-sm text-slate-700">สรุปยอดคงค้างรายบุคคล (เจ้าหนี้ / ลูกหนี้)</h3>
         <div id="loanContactSummary" class="space-y-2 text-sm"></div>
       </div>
 
@@ -310,7 +309,7 @@
           <select id="loanMonthFilter" onchange="renderLoanTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
             <option value="all">ทุกเดือน</option>
           </select>
-          <input type="text" id="loanSearch" oninput="renderLoanTabList()" placeholder="ค้นหาเจ้าหนี้ / หมายเหตุ..."
+          <input type="text" id="loanSearch" oninput="renderLoanTabList()" placeholder="ค้นหาชื่อ / หมวดหมู่ / หมายเหตุ..."
             class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-amber-500" />
         </div>
         <div id="loanRecentList" class="space-y-2"></div>
@@ -375,9 +374,11 @@
             <p id="repTotalExpense" class="text-base font-bold text-rose-400 mt-0.5">฿0</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-xs pt-1 text-slate-300">
+        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1 text-slate-300">
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📥 กู้ยืมเข้า: <span id="repLoanBorrow" class="text-amber-300 font-semibold">฿0</span></div>
-          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้: <span id="repLoanRepay" class="text-emerald-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้: <span id="repLoanRepay" class="text-rose-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📤 ปล่อยกู้: <span id="repLoanLend" class="text-indigo-300 font-semibold">฿0</span></div>
+          <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💰 รับคืนเงินกู้: <span id="repLoanCollect" class="text-emerald-300 font-semibold">฿0</span></div>
         </div>
       </div>
 
@@ -426,7 +427,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
         <h3 class="font-bold text-sm text-slate-800">รายการทั้งหมดในช่วงเวลา (แก้ไข/ลบย้อนหลัง)</h3>
         <div class="flex gap-2">
-          <input type="text" id="reportSearch" oninput="renderReportList()" placeholder="ค้นหาหมวดหมู่, หมายเหตุ, เจ้าหนี้..."
+          <input type="text" id="reportSearch" oninput="renderReportList()" placeholder="ค้นหาหมวดหมู่, หมายเหตุ, ชื่อ..."
             class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <select id="reportTypeFilter" onchange="renderReportList()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
             <option value="all">ทุกประเภท</option>
@@ -493,12 +494,14 @@
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">ประเภทเงินกู้</label>
             <select id="editSubType" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2">
-              <option value="borrow">📥 กู้ยืมมา (เพิ่มหนี้)</option>
-              <option value="repay">💸 จ่ายคืนหนี้ (ลดหนี้)</option>
+              <option value="borrow">📥 กู้ยืมมา (เป็นหนี้)</option>
+              <option value="repay">💸 จ่ายคืนหนี้</option>
+              <option value="lend">📤 ปล่อยกู้ (ให้ผู้อื่นกู้)</option>
+              <option value="collect">💰 รับคืนเงินกู้</option>
             </select>
           </div>
           <div>
-            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อเจ้าหนี้ / สถาบันการเงิน</label>
+            <label class="block text-xs font-medium text-slate-600 mb-1">ชื่อเจ้าหนี้ / ลูกหนี้ / สถาบัน</label>
             <input type="text" id="editContact" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2" />
           </div>
         </div>
@@ -603,7 +606,9 @@
 
     const LOAN_LABELS = {
       borrow: { label: 'กู้ยืมมา', badge: 'bg-amber-100 text-amber-700' },
-      repay: { label: 'จ่ายคืนหนี้', badge: 'bg-emerald-100 text-emerald-700' }
+      repay: { label: 'จ่ายคืนหนี้', badge: 'bg-rose-100 text-rose-700' },
+      lend: { label: 'ปล่อยกู้', badge: 'bg-indigo-100 text-indigo-700' },
+      collect: { label: 'รับคืนเงินกู้', badge: 'bg-emerald-100 text-emerald-700' }
     };
 
     function getTodayISO() {
@@ -661,7 +666,7 @@
         { id: '3', type: 'expense', name: 'อาหาร/เครื่องดื่ม' },
         { id: '4', type: 'expense', name: 'เดินทาง' },
         { id: '5', type: 'loan', name: 'กู้ยืมทั่วไป' },
-        { id: '6', type: 'loan', name: 'สินเชื่อ/บัตรเครดิต' }
+        { id: '6', type: 'loan', name: 'ปล่อยกู้คนรู้จัก' }
       ];
       renderAll();
     }
@@ -785,19 +790,20 @@
       document.getElementById('loanSubType').value = subType;
       document.querySelectorAll('.loan-sub-btn').forEach(btn => {
         if (btn.dataset.subtype === subType) {
-          btn.className = 'loan-sub-btn py-3 px-3 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-50 text-amber-800 transition text-center shadow-sm';
+          btn.className = 'loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-amber-500 bg-amber-50 text-amber-800 transition text-left shadow-sm';
         } else {
-          btn.className = 'loan-sub-btn py-3 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-600 transition text-center';
+          btn.className = 'loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-600 transition text-left';
         }
       });
     }
 
-    function fillRepayForContact(contactName) {
-      selectLoanSubType('repay');
+    function fillLoanAction(contactName, subType) {
+      selectLoanSubType(subType);
       document.getElementById('loanContact').value = contactName;
       document.getElementById('loanAmount').focus();
       window.scrollTo({ top: 140, behavior: 'smooth' });
-      showToast(`เลือกจ่ายคืนหนี้: ${contactName}`);
+      const actionText = subType === 'repay' ? 'จ่ายคืนหนี้' : 'รับคืนเงินกู้';
+      showToast(`เลือก${actionText}: ${contactName}`);
     }
 
     function renderContactDatalist() {
@@ -843,14 +849,15 @@
       document.getElementById('expenseAllTotal').textContent = formatMoney(expAllSum);
       renderExpenseTabList();
 
-      // สรุปเงินกู้ (เฉพาะกู้ยืมมา - จ่ายคืนหนี้)
+      // สรุปเงินกู้ (ทั้งกู้ยืมมา และปล่อยกู้)
       const loanList = state.transactions.filter(t => t.type === 'loan');
       let totalBorrowed = 0, totalRepaid = 0;
+      let totalLent = 0, totalCollected = 0;
       const contactMap = {};
 
       loanList.forEach(t => {
-        const contact = t.contact || 'ไม่ระบุเจ้าหนี้';
-        if (!contactMap[contact]) contactMap[contact] = { borrowed: 0, repaid: 0 };
+        const contact = t.contact || 'ไม่ระบุชื่อ';
+        if (!contactMap[contact]) contactMap[contact] = { borrowed: 0, repaid: 0, lent: 0, collected: 0 };
 
         if (t.subType === 'borrow') {
           totalBorrowed += t.amount;
@@ -858,32 +865,49 @@
         } else if (t.subType === 'repay') {
           totalRepaid += t.amount;
           contactMap[contact].repaid += t.amount;
+        } else if (t.subType === 'lend') {
+          totalLent += t.amount;
+          contactMap[contact].lent += t.amount;
+        } else if (t.subType === 'collect') {
+          totalCollected += t.amount;
+          contactMap[contact].collected += t.amount;
         }
       });
 
       document.getElementById('loanDebtBalance').textContent = formatMoney(Math.max(0, totalBorrowed - totalRepaid));
-      document.getElementById('loanTotalBorrowed').textContent = formatMoney(totalBorrowed);
-      document.getElementById('loanTotalRepaid').textContent = formatMoney(totalRepaid);
+      document.getElementById('loanDebtSub').textContent = `กู้ ${formatMoney(totalBorrowed)} • คืน ${formatMoney(totalRepaid)}`;
+      document.getElementById('loanReceivableBalance').textContent = formatMoney(Math.max(0, totalLent - totalCollected));
+      document.getElementById('loanReceivableSub').textContent = `ปล่อย ${formatMoney(totalLent)} • รับ ${formatMoney(totalCollected)}`;
 
       const contactEntries = Object.entries(contactMap);
       const summaryEl = document.getElementById('loanContactSummary');
       if (contactEntries.length === 0) {
-        summaryEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">ยังไม่มีรายการหนี้สิน</p>';
+        summaryEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">ยังไม่มีรายการเงินกู้</p>';
       } else {
         summaryEl.innerHTML = contactEntries.map(([name, v]) => {
-          const remain = Math.max(0, v.borrowed - v.repaid);
+          const remainDebt = Math.max(0, v.borrowed - v.repaid);
+          const remainReceivable = Math.max(0, v.lent - v.collected);
+
+          let actionsHtml = '';
+          if (remainDebt > 0) {
+            actionsHtml += `
+              <span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">ค้างจ่าย ${formatMoney(remainDebt)}</span>
+              <button type="button" onclick="fillLoanAction('${escapeHtml(name)}', 'repay')" class="text-[11px] font-semibold bg-rose-50 text-rose-700 px-2 py-1 rounded-lg hover:bg-rose-100">จ่ายคืน</button>
+            `;
+          }
+          if (remainReceivable > 0) {
+            actionsHtml += `
+              <span class="text-xs font-bold text-indigo-600 bg-indigo-50 px-2 py-1 rounded-lg">รอรับคืน ${formatMoney(remainReceivable)}</span>
+              <button type="button" onclick="fillLoanAction('${escapeHtml(name)}', 'collect')" class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg hover:bg-emerald-100">รับคืน</button>
+            `;
+          }
+          if (!actionsHtml) {
+            actionsHtml = '<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">เคลียร์แล้ว ✓</span>';
+          }
+
           return `<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0 gap-2">
-            <div class="min-w-0">
-              <span class="font-semibold text-slate-700 text-xs block truncate">${escapeHtml(name)}</span>
-              <span class="text-[10px] text-slate-400">กู้ ${formatMoney(v.borrowed)} • คืน ${formatMoney(v.repaid)}</span>
-            </div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              ${remain > 0
-                ? `<span class="text-xs font-bold text-amber-600 bg-amber-50 px-2 py-1 rounded-lg">ค้าง ${formatMoney(remain)}</span>
-                   <button type="button" onclick="fillRepayForContact('${escapeHtml(name)}')" class="text-[11px] font-semibold bg-emerald-50 text-emerald-700 px-2 py-1 rounded-lg hover:bg-emerald-100">จ่ายคืน</button>`
-                : `<span class="text-xs font-bold text-emerald-600 bg-emerald-50 px-2 py-1 rounded-lg">ชำระครบ ✓</span>`
-              }
-            </div>
+            <span class="font-semibold text-slate-700 text-xs truncate">${escapeHtml(name)}</span>
+            <div class="flex items-center gap-1.5 flex-wrap justify-end shrink-0">${actionsHtml}</div>
           </div>`;
         }).join('');
       }
@@ -960,8 +984,10 @@
           prefix = '-';
         } else if (t.type === 'loan') {
           const info = LOAN_LABELS[t.subType] || LOAN_LABELS.borrow;
-          colorClass = t.subType === 'repay' ? 'text-emerald-600' : 'text-amber-600';
-          prefix = t.subType === 'repay' ? '-' : '+';
+          if (t.subType === 'collect') { colorClass = 'text-emerald-600'; prefix = '+'; }
+          else if (t.subType === 'repay') { colorClass = 'text-rose-600'; prefix = '-'; }
+          else if (t.subType === 'lend') { colorClass = 'text-indigo-600'; prefix = '-'; }
+          else { colorClass = 'text-amber-600'; prefix = '+'; }
           subBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${info.badge}">${info.label}</span>`;
         }
 
@@ -1060,7 +1086,7 @@
       document.getElementById('editAmount').value = txn.amount;
       document.getElementById('editDate').value = txn.date;
       document.getElementById('editNote').value = txn.note || '';
-      document.getElementById('editSubType').value = (txn.subType === 'repay') ? 'repay' : 'borrow';
+      document.getElementById('editSubType').value = txn.subType || 'borrow';
       document.getElementById('editContact').value = txn.contact || '';
 
       onEditTypeChange(txn.category);
@@ -1301,6 +1327,8 @@
 
       document.getElementById('repLoanBorrow').textContent = formatMoney(loanList.filter(t => t.subType === 'borrow').reduce((s, t) => s + t.amount, 0));
       document.getElementById('repLoanRepay').textContent = formatMoney(loanList.filter(t => t.subType === 'repay').reduce((s, t) => s + t.amount, 0));
+      document.getElementById('repLoanLend').textContent = formatMoney(loanList.filter(t => t.subType === 'lend').reduce((s, t) => s + t.amount, 0));
+      document.getElementById('repLoanCollect').textContent = formatMoney(loanList.filter(t => t.subType === 'collect').reduce((s, t) => s + t.amount, 0));
 
       renderReportChart(list);
       renderCategoryBreakdown('breakdownExpense', expList, 'bg-rose-500', 'text-rose-600');
@@ -1435,7 +1463,7 @@
         showToast('ไม่มีข้อมูลสำหรับส่งออก', true);
         return;
       }
-      const header = ['วันที่', 'ประเภท', 'ประเภทย่อย', 'หมวดหมู่', 'จำนวนเงิน', 'เจ้าหนี้', 'หมายเหตุ'];
+      const header = ['วันที่', 'ประเภท', 'ประเภทย่อย', 'หมวดหมู่', 'จำนวนเงิน', 'เจ้าหนี้/ลูกหนี้', 'หมายเหตุ'];
       const rows = list.map(t => [
         t.date,
         t.type === 'income' ? 'รายรับ' : t.type === 'expense' ? 'รายจ่าย' : 'เงินกู้',
