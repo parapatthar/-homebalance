@@ -97,6 +97,12 @@
         </div>
 
         <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">รายรับของ *</label>
+          <div id="incMemberChips" class="grid grid-cols-4 gap-2"></div>
+          <input type="hidden" id="incMember" value="ส่วนกลาง" required />
+        </div>
+
+        <div>
           <label class="block text-xs font-medium text-slate-500 mb-1">จำนวนเงิน (บาท) *</label>
           <input type="number" step="0.01" inputmode="decimal" id="incAmount" required placeholder="0.00"
             class="w-full text-2xl font-bold text-emerald-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
@@ -133,13 +139,20 @@
           <h3 class="font-bold text-sm text-slate-700">ประวัติรายรับ (แตะแก้ไขรายการเก่าได้)</h3>
           <span id="incListCount" class="text-xs text-slate-400">0 รายการ</span>
         </div>
-        <div class="flex gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <select id="incMonthFilter" onchange="renderIncomeTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
             <option value="all">ทุกเดือน</option>
           </select>
-          <input type="text" id="incSearch" oninput="renderIncomeTabList()" placeholder="ค้นหาหมวดหมู่ / หมายเหตุ..."
-            class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <select id="incMemberFilter" onchange="renderIncomeTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">สมาชิก: ทุกคน</option>
+            <option value="พ่อ">👨 พ่อ</option>
+            <option value="แม่">👩 แม่</option>
+            <option value="ลูก">🧒 ลูก</option>
+            <option value="ส่วนกลาง">🏠 ส่วนกลาง</option>
+          </select>
         </div>
+        <input type="text" id="incSearch" oninput="renderIncomeTabList()" placeholder="ค้นหาหมวดหมู่ / หมายเหตุ..."
+          class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         <div id="incomeRecentList" class="space-y-2"></div>
       </div>
     </section>
@@ -163,6 +176,12 @@
           <h3 class="font-bold text-slate-800 flex items-center gap-2">
             <span class="w-2.5 h-2.5 rounded-full bg-rose-500"></span> บันทึกรายจ่ายใหม่
           </h3>
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">รายจ่ายของ *</label>
+          <div id="expMemberChips" class="grid grid-cols-4 gap-2"></div>
+          <input type="hidden" id="expMember" value="ส่วนกลาง" required />
         </div>
 
         <div>
@@ -202,13 +221,20 @@
           <h3 class="font-bold text-sm text-slate-700">ประวัติรายจ่าย (แตะแก้ไขรายการเก่าได้)</h3>
           <span id="expListCount" class="text-xs text-slate-400">0 รายการ</span>
         </div>
-        <div class="flex gap-2">
+        <div class="grid grid-cols-2 gap-2">
           <select id="expMonthFilter" onchange="renderExpenseTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
             <option value="all">ทุกเดือน</option>
           </select>
-          <input type="text" id="expSearch" oninput="renderExpenseTabList()" placeholder="ค้นหาหมวดหมู่ / หมายเหตุ..."
-            class="flex-1 text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
+          <select id="expMemberFilter" onchange="renderExpenseTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">สมาชิก: ทุกคน</option>
+            <option value="พ่อ">👨 พ่อ</option>
+            <option value="แม่">👩 แม่</option>
+            <option value="ลูก">🧒 ลูก</option>
+            <option value="ส่วนกลาง">🏠 ส่วนกลาง</option>
+          </select>
         </div>
+        <input type="text" id="expSearch" oninput="renderExpenseTabList()" placeholder="ค้นหาหมวดหมู่ / หมายเหตุ..."
+          class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-rose-500" />
         <div id="expenseRecentList" class="space-y-2"></div>
       </div>
     </section>
@@ -299,7 +325,7 @@
         <div id="loanContactSummary" class="space-y-2 text-sm"></div>
       </div>
 
-      <!-- ประวัติรายการเงินกู้ทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) -->
+      <!-- ประวัติรายการเงินกู้ทั้งหมด -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-bold text-sm text-slate-700">ประวัติเงินกู้ (แตะแก้ไขรายการเก่าได้)</h3>
@@ -318,10 +344,10 @@
 
     <!-- ==================== TAB 4: รีพอร์ท ==================== -->
     <section id="tab-report" class="tab-section hidden space-y-4">
-      <!-- ตัวกรองช่วงเวลา -->
+      <!-- ตัวกรองช่วงเวลาและสมาชิก -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
         <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm text-slate-800">ตัวกรองช่วงเวลา</h3>
+          <h3 class="font-bold text-sm text-slate-800">ตัวกรองช่วงเวลา & สมาชิก</h3>
           <button onclick="exportCSV()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-medium flex items-center gap-1">
             ⬇ ส่งออก CSV
           </button>
@@ -350,13 +376,25 @@
             <input type="date" id="reportEnd" onchange="renderReport()" class="w-full text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2" />
           </div>
         </div>
+
+        <!-- ตัวกรองสมาชิก -->
+        <div>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">กรองข้อมูลเฉพาะสมาชิก (รายรับ-รายจ่าย):</label>
+          <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-medium">
+            <button onclick="setReportMember('all')" id="rmem-all" class="rep-mem-btn py-1.5 rounded-lg transition">ทุกคน</button>
+            <button onclick="setReportMember('พ่อ')" id="rmem-พ่อ" class="rep-mem-btn py-1.5 rounded-lg transition">👨 พ่อ</button>
+            <button onclick="setReportMember('แม่')" id="rmem-แม่" class="rep-mem-btn py-1.5 rounded-lg transition">👩 แม่</button>
+            <button onclick="setReportMember('ลูก')" id="rmem-ลูก" class="rep-mem-btn py-1.5 rounded-lg transition">🧒 ลูก</button>
+            <button onclick="setReportMember('ส่วนกลาง')" id="rmem-ส่วนกลาง" class="rep-mem-btn py-1.5 rounded-lg transition">🏠 กลาง</button>
+          </div>
+        </div>
       </div>
 
       <!-- สรุปภาพรวม -->
       <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
         <div class="flex justify-between items-center border-b border-slate-700 pb-3">
           <div>
-            <p class="text-xs text-slate-400">ยอดคงเหลือสุทธิ (รับ - จ่าย)</p>
+            <p class="text-xs text-slate-400">ยอดคงเหลือสุทธิ <span id="repMemberLabel" class="text-indigo-300">(ทุกคน)</span></p>
             <h2 id="repNetBalance" class="text-2xl font-bold mt-0.5">฿0</h2>
           </div>
           <div class="text-right">
@@ -374,12 +412,18 @@
             <p id="repTotalExpense" class="text-base font-bold text-rose-400 mt-0.5">฿0</p>
           </div>
         </div>
-        <div class="grid grid-cols-2 gap-2 text-[11px] pt-1 text-slate-300">
+        <div id="repLoanSummaryRow" class="grid grid-cols-2 gap-2 text-[11px] pt-1 text-slate-300">
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📥 กู้ยืมเข้า: <span id="repLoanBorrow" class="text-amber-300 font-semibold">฿0</span></div>
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้: <span id="repLoanRepay" class="text-rose-300 font-semibold">฿0</span></div>
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📤 ปล่อยกู้: <span id="repLoanLend" class="text-indigo-300 font-semibold">฿0</span></div>
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💰 รับคืนเงินกู้: <span id="repLoanCollect" class="text-emerald-300 font-semibold">฿0</span></div>
         </div>
+      </div>
+
+      <!-- สรุปแยกตามสมาชิก (พ่อ / แม่ / ลูก / ส่วนกลาง) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <h3 class="font-bold text-sm text-slate-800">สรุปรายรับ - รายจ่าย แยกตามสมาชิก</h3>
+        <div id="memberBreakdownList" class="space-y-2"></div>
       </div>
 
       <!-- กราฟสัดส่วนแยกหมวดหมู่ -->
@@ -415,7 +459,7 @@
           <div id="breakdownIncome" class="space-y-2"></div>
         </div>
 
-        <div class="border-t border-slate-100 pt-3">
+        <div id="breakdownLoanSection" class="border-t border-slate-100 pt-3">
           <h4 class="text-xs font-bold text-amber-600 mb-2 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span> หมวดหมู่เงินกู้
           </h4>
@@ -427,7 +471,7 @@
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
         <h3 class="font-bold text-sm text-slate-800">รายการทั้งหมดในช่วงเวลา (แก้ไข/ลบย้อนหลัง)</h3>
         <div class="flex gap-2">
-          <input type="text" id="reportSearch" oninput="renderReportList()" placeholder="ค้นหาหมวดหมู่, หมายเหตุ, ชื่อ..."
+          <input type="text" id="reportSearch" oninput="renderReportList()" placeholder="ค้นหาหมวดหมู่, สมาชิก, หมายเหตุ..."
             class="flex-1 text-xs bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500" />
           <select id="reportTypeFilter" onchange="renderReportList()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2">
             <option value="all">ทุกประเภท</option>
@@ -490,6 +534,18 @@
           </select>
         </div>
 
+        <!-- ช่องเลือกสมาชิก (สำหรับรายรับ/รายจ่าย) -->
+        <div id="editMemberFields">
+          <label class="block text-xs font-medium text-slate-500 mb-1">รายการของ</label>
+          <select id="editMember" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
+            <option value="ส่วนกลาง">🏠 ส่วนกลาง</option>
+            <option value="พ่อ">👨 พ่อ</option>
+            <option value="แม่">👩 แม่</option>
+            <option value="ลูก">🧒 ลูก</option>
+          </select>
+        </div>
+
+        <!-- ช่องเลือกข้อมูลเงินกู้ -->
         <div id="editLoanFields" class="hidden space-y-3 bg-amber-50/70 p-3 rounded-xl border border-amber-100">
           <div>
             <label class="block text-xs font-medium text-slate-600 mb-1">ประเภทเงินกู้</label>
@@ -593,12 +649,22 @@
     // ==========================================
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwVJ-bHFHDZFee8TqOr-p5iRISBK285z-xQjhIm9chzzMD8PGT3grQsTGB7CovTWmeR/exec';
 
+    const MEMBERS = [
+      { key: 'พ่อ', label: '👨 พ่อ', badge: 'bg-blue-100 text-blue-700' },
+      { key: 'แม่', label: '👩 แม่', badge: 'bg-pink-100 text-pink-700' },
+      { key: 'ลูก', label: '🧒 ลูก', badge: 'bg-sky-100 text-sky-700' },
+      { key: 'ส่วนกลาง', label: '🏠 ส่วนกลาง', badge: 'bg-teal-100 text-teal-700' }
+    ];
+
+    const MEMBER_BADGE_MAP = Object.fromEntries(MEMBERS.map(m => [m.key, m]));
+
     let state = {
       apiUrl: localStorage.getItem('myfinance_api_url') || DEFAULT_API_URL,
       activeTab: 'income',
       transactions: [],
       categories: [],
       reportMode: 'month',
+      reportMember: 'all',
       chartType: 'expense',
       chartInstance: null,
       showAllTabs: { income: false, expense: false, loan: false }
@@ -646,9 +712,12 @@
       document.getElementById('reportStart').value = today.substring(0, 7) + '-01';
       document.getElementById('reportEnd').value = today;
 
+      renderMemberChips('income');
+      renderMemberChips('expense');
       selectLoanSubType('borrow');
       switchTab('income');
       setReportMode('month', false);
+      setReportMember('all', false);
       setChartType('expense', false);
 
       if (!state.apiUrl) {
@@ -741,8 +810,33 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    // ==================== RENDER FUNCTIONS ====================
+    // ==================== MEMBER & CATEGORY CHIPS ====================
+    function renderMemberChips(type) {
+      const containerId = type === 'income' ? 'incMemberChips' : 'expMemberChips';
+      const inputId = type === 'income' ? 'incMember' : 'expMember';
+      const activeClass = type === 'income'
+        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+        : 'bg-rose-600 text-white border-rose-600 shadow-sm';
+
+      const currentVal = document.getElementById(inputId).value || 'ส่วนกลาง';
+      document.getElementById(containerId).innerHTML = MEMBERS.map(m => {
+        const isSelected = m.key === currentVal;
+        return `<button type="button" onclick="selectMember('${type}', '${m.key}')"
+          class="py-2 px-1 rounded-xl text-[11px] font-bold border transition active:scale-95 text-center ${isSelected ? activeClass : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          ${m.label}
+        </button>`;
+      }).join('');
+    }
+
+    function selectMember(type, memberKey) {
+      const inputId = type === 'income' ? 'incMember' : 'expMember';
+      document.getElementById(inputId).value = memberKey;
+      renderMemberChips(type);
+    }
+
     function renderAll() {
+      renderMemberChips('income');
+      renderMemberChips('expense');
       renderCategoryChips('income', 'incCategoryChips', 'incCategory', 'bg-emerald-600 text-white border-emerald-600');
       renderCategoryChips('expense', 'expCategoryChips', 'expCategory', 'bg-rose-600 text-white border-rose-600');
       renderCategoryChips('loan', 'loanCategoryChips', 'loanCategory', 'bg-amber-600 text-white border-amber-600');
@@ -915,12 +1009,15 @@
       renderLoanTabList();
     }
 
-    function filterTabItems(type, monthFilterId, searchId) {
+    function filterTabItems(type, monthFilterId, searchId, memberFilterId = null) {
       const m = document.getElementById(monthFilterId).value;
+      const mem = memberFilterId ? document.getElementById(memberFilterId).value : 'all';
       const q = (document.getElementById(searchId).value || '').trim().toLowerCase();
+
       return state.transactions.filter(t => {
         if (t.type !== type) return false;
         if (m !== 'all' && !t.date.startsWith(m)) return false;
+        if (mem !== 'all' && (t.contact || '') !== mem) return false;
         if (q) {
           const text = `${t.category} ${t.note} ${t.contact} ${t.date}`.toLowerCase();
           if (!text.includes(q)) return false;
@@ -930,13 +1027,13 @@
     }
 
     function renderIncomeTabList() {
-      const items = filterTabItems('income', 'incMonthFilter', 'incSearch');
+      const items = filterTabItems('income', 'incMonthFilter', 'incSearch', 'incMemberFilter');
       document.getElementById('incListCount').textContent = `${items.length} รายการ`;
       renderPaginatedList('incomeRecentList', items, 'ไม่มีประวัติรายรับ', 'income');
     }
 
     function renderExpenseTabList() {
-      const items = filterTabItems('expense', 'expMonthFilter', 'expSearch');
+      const items = filterTabItems('expense', 'expMonthFilter', 'expSearch', 'expMemberFilter');
       document.getElementById('expListCount').textContent = `${items.length} รายการ`;
       renderPaginatedList('expenseRecentList', items, 'ไม่มีประวัติรายจ่าย', 'expense');
     }
@@ -964,6 +1061,15 @@
       }
     }
 
+    function getMemberBadgeHtml(contact) {
+      if (!contact) return '';
+      const info = MEMBER_BADGE_MAP[contact];
+      if (info) {
+        return `<span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${info.badge}">${info.label}</span>`;
+      }
+      return `<span class="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${escapeHtml(contact)}</span>`;
+    }
+
     function renderTransactionList(containerId, items, emptyText) {
       const container = document.getElementById(containerId);
       if (!items || items.length === 0) {
@@ -975,13 +1081,16 @@
         let colorClass = 'text-slate-800';
         let prefix = '';
         let subBadge = '';
+        let tagBadge = '';
 
         if (t.type === 'income') {
           colorClass = 'text-emerald-600';
           prefix = '+';
+          tagBadge = getMemberBadgeHtml(t.contact);
         } else if (t.type === 'expense') {
           colorClass = 'text-rose-600';
           prefix = '-';
+          tagBadge = getMemberBadgeHtml(t.contact);
         } else if (t.type === 'loan') {
           const info = LOAN_LABELS[t.subType] || LOAN_LABELS.borrow;
           if (t.subType === 'collect') { colorClass = 'text-emerald-600'; prefix = '+'; }
@@ -989,6 +1098,9 @@
           else if (t.subType === 'lend') { colorClass = 'text-indigo-600'; prefix = '-'; }
           else { colorClass = 'text-amber-600'; prefix = '+'; }
           subBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${info.badge}">${info.label}</span>`;
+          if (t.contact) {
+            tagBadge = `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${escapeHtml(t.contact)}</span>`;
+          }
         }
 
         return `
@@ -997,7 +1109,7 @@
             <div class="flex items-center gap-1.5 flex-wrap">
               <span class="font-bold text-sm text-slate-800 truncate">${escapeHtml(t.category)}</span>
               ${subBadge}
-              ${t.contact ? `<span class="text-[11px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-medium">${escapeHtml(t.contact)}</span>` : ''}
+              ${tagBadge}
             </div>
             <div class="text-[11px] text-slate-400 mt-0.5 flex items-center gap-2 truncate">
               <span>${t.date}</span>
@@ -1024,11 +1136,13 @@
 
       let payload = { action: 'addTransaction', type };
       if (type === 'income') {
+        payload.contact = document.getElementById('incMember').value || 'ส่วนกลาง';
         payload.amount = document.getElementById('incAmount').value;
         payload.category = document.getElementById('incCategory').value;
         payload.date = document.getElementById('incDate').value;
         payload.note = document.getElementById('incNote').value.trim();
       } else if (type === 'expense') {
+        payload.contact = document.getElementById('expMember').value || 'ส่วนกลาง';
         payload.amount = document.getElementById('expAmount').value;
         payload.category = document.getElementById('expCategory').value;
         payload.date = document.getElementById('expDate').value;
@@ -1089,6 +1203,13 @@
       document.getElementById('editSubType').value = txn.subType || 'borrow';
       document.getElementById('editContact').value = txn.contact || '';
 
+      const memberSelect = document.getElementById('editMember');
+      if (txn.type !== 'loan' && MEMBERS.some(m => m.key === txn.contact)) {
+        memberSelect.value = txn.contact;
+      } else {
+        memberSelect.value = 'ส่วนกลาง';
+      }
+
       onEditTypeChange(txn.category);
       document.getElementById('editModal').classList.remove('hidden');
     }
@@ -1096,10 +1217,14 @@
     function onEditTypeChange(preselectedCat = null) {
       const type = document.getElementById('editType').value;
       const loanFields = document.getElementById('editLoanFields');
+      const memberFields = document.getElementById('editMemberFields');
+
       if (type === 'loan') {
         loanFields.classList.remove('hidden');
+        memberFields.classList.add('hidden');
       } else {
         loanFields.classList.add('hidden');
+        memberFields.classList.remove('hidden');
       }
 
       const cats = state.categories.filter(c => c.type === type);
@@ -1125,7 +1250,9 @@
         id,
         type,
         subType: type === 'loan' ? document.getElementById('editSubType').value : '',
-        contact: type === 'loan' ? document.getElementById('editContact').value.trim() : '',
+        contact: type === 'loan'
+          ? document.getElementById('editContact').value.trim()
+          : document.getElementById('editMember').value,
         amount: Number(document.getElementById('editAmount').value),
         date: document.getElementById('editDate').value,
         category: document.getElementById('editCategory').value,
@@ -1272,6 +1399,18 @@
       if (shouldRender) renderReport();
     }
 
+    function setReportMember(member, shouldRender = true) {
+      state.reportMember = member;
+      document.querySelectorAll('.rep-mem-btn').forEach(btn => {
+        btn.className = 'rep-mem-btn py-1.5 rounded-lg transition text-slate-500';
+      });
+      const activeEl = document.getElementById(`rmem-${member}`);
+      if (activeEl) {
+        activeEl.className = 'rep-mem-btn py-1.5 rounded-lg transition bg-white text-indigo-600 font-bold shadow-sm';
+      }
+      if (shouldRender) renderReport();
+    }
+
     function setChartType(type, shouldRender = true) {
       state.chartType = type;
       const expBtn = document.getElementById('chartBtnExp');
@@ -1286,7 +1425,7 @@
       if (shouldRender) renderReportChart(getFilteredTransactions());
     }
 
-    function getFilteredTransactions() {
+    function getPeriodTransactions() {
       const mode = state.reportMode;
       return state.transactions.filter(t => {
         if (mode === 'month') {
@@ -1308,7 +1447,14 @@
       });
     }
 
+    function getFilteredTransactions() {
+      const periodList = getPeriodTransactions();
+      if (state.reportMember === 'all') return periodList;
+      return periodList.filter(t => t.type !== 'loan' && (t.contact || '') === state.reportMember);
+    }
+
     function renderReport() {
+      const periodList = getPeriodTransactions();
       const list = getFilteredTransactions();
 
       const incList = list.filter(t => t.type === 'income');
@@ -1320,21 +1466,70 @@
       const net = totalInc - totalExp;
       const savingRate = totalInc > 0 ? Math.round((net / totalInc) * 100) : 0;
 
+      document.getElementById('repMemberLabel').textContent = state.reportMember === 'all' ? '(ทุกคน)' : `(${state.reportMember})`;
       document.getElementById('repTotalIncome').textContent = formatMoney(totalInc);
       document.getElementById('repTotalExpense').textContent = formatMoney(totalExp);
       document.getElementById('repNetBalance').textContent = (net < 0 ? '-' : '') + formatMoney(Math.abs(net));
       document.getElementById('repSavingRate').textContent = `${savingRate}%`;
+
+      const isAllMember = state.reportMember === 'all';
+      document.getElementById('repLoanSummaryRow').classList.toggle('hidden', !isAllMember);
+      document.getElementById('breakdownLoanSection').classList.toggle('hidden', !isAllMember);
 
       document.getElementById('repLoanBorrow').textContent = formatMoney(loanList.filter(t => t.subType === 'borrow').reduce((s, t) => s + t.amount, 0));
       document.getElementById('repLoanRepay').textContent = formatMoney(loanList.filter(t => t.subType === 'repay').reduce((s, t) => s + t.amount, 0));
       document.getElementById('repLoanLend').textContent = formatMoney(loanList.filter(t => t.subType === 'lend').reduce((s, t) => s + t.amount, 0));
       document.getElementById('repLoanCollect').textContent = formatMoney(loanList.filter(t => t.subType === 'collect').reduce((s, t) => s + t.amount, 0));
 
+      renderMemberSummaryBreakdown(periodList);
       renderReportChart(list);
       renderCategoryBreakdown('breakdownExpense', expList, 'bg-rose-500', 'text-rose-600');
       renderCategoryBreakdown('breakdownIncome', incList, 'bg-emerald-500', 'text-emerald-600');
       renderCategoryBreakdown('breakdownLoan', loanList, 'bg-amber-500', 'text-amber-600');
       renderReportList(list);
+    }
+
+    function renderMemberSummaryBreakdown(periodList) {
+      const container = document.getElementById('memberBreakdownList');
+      const incExp = periodList.filter(t => t.type === 'income' || t.type === 'expense');
+      if (incExp.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-1">ไม่มีข้อมูลรายรับ-รายจ่ายในช่วงเวลานี้</p>';
+        return;
+      }
+
+      const map = {};
+      MEMBERS.forEach(m => { map[m.key] = { inc: 0, exp: 0, count: 0 }; });
+
+      incExp.forEach(t => {
+        const key = MEMBER_BADGE_MAP[t.contact] ? t.contact : 'ไม่ระบุ';
+        if (!map[key]) map[key] = { inc: 0, exp: 0, count: 0 };
+        if (t.type === 'income') map[key].inc += t.amount;
+        else map[key].exp += t.amount;
+        map[key].count++;
+      });
+
+      const entries = Object.entries(map).filter(([k, v]) => MEMBERS.some(m => m.key === k) || v.count > 0);
+      container.innerHTML = entries.map(([key, v]) => {
+        const info = MEMBER_BADGE_MAP[key] || { label: '❓ ไม่ระบุ', badge: 'bg-slate-100 text-slate-600' };
+        const net = v.inc - v.exp;
+        const isSelected = state.reportMember === key;
+        return `
+        <div onclick="setReportMember('${key === 'ไม่ระบุ' ? 'all' : key}')" class="flex items-center justify-between p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-indigo-50/70 border-indigo-300' : 'bg-slate-50 border-slate-100'}">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded-full ${info.badge}">${info.label}</span>
+            <span class="text-[11px] text-slate-400">(${v.count})</span>
+          </div>
+          <div class="text-right text-xs">
+            <div class="flex items-center gap-2 justify-end">
+              <span class="text-emerald-600 font-semibold">+${formatMoney(v.inc)}</span>
+              <span class="text-rose-600 font-semibold">-${formatMoney(v.exp)}</span>
+            </div>
+            <div class="text-[11px] font-bold ${net >= 0 ? 'text-slate-700' : 'text-rose-600'}">
+              สุทธิ ${net < 0 ? '-' : ''}${formatMoney(Math.abs(net))}
+            </div>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     function renderReportChart(list) {
@@ -1463,7 +1658,7 @@
         showToast('ไม่มีข้อมูลสำหรับส่งออก', true);
         return;
       }
-      const header = ['วันที่', 'ประเภท', 'ประเภทย่อย', 'หมวดหมู่', 'จำนวนเงิน', 'เจ้าหนี้/ลูกหนี้', 'หมายเหตุ'];
+      const header = ['วันที่', 'ประเภท', 'ประเภทย่อย', 'หมวดหมู่', 'จำนวนเงิน', 'สมาชิก/คู่สัญญา', 'หมายเหตุ'];
       const rows = list.map(t => [
         t.date,
         t.type === 'income' ? 'รายรับ' : t.type === 'expense' ? 'รายจ่าย' : 'เงินกู้',
