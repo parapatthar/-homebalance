@@ -1,9 +1,10 @@
+
 <!DOCTYPE html>
 <html lang="th">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>MyFinance - บันทึกรายรับ รายจ่าย เงินกู้</title>
+  <title>MyFinance - บันทึกรายรับ รายจ่าย เงินกู้ ลงทุน</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
@@ -16,6 +17,13 @@
     }
     .pb-safe {
       padding-bottom: env(safe-area-inset-bottom, 16px);
+    }
+    .hide-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .hide-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
     @keyframes slideUp {
       from { transform: translateY(100%); opacity: 0; }
@@ -133,7 +141,7 @@
         </button>
       </form>
 
-      <!-- ประวัติรายรับทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) -->
+      <!-- ประวัติรายรับทั้งหมด -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-bold text-sm text-slate-700">ประวัติรายรับ (แตะแก้ไขรายการเก่าได้)</h3>
@@ -215,7 +223,7 @@
         </button>
       </form>
 
-      <!-- ประวัติรายจ่ายทั้งหมด (ค้นหาและแก้ไขรายการเก่าได้ทันที) -->
+      <!-- ประวัติรายจ่ายทั้งหมด -->
       <div class="space-y-2.5">
         <div class="flex items-center justify-between px-1">
           <h3 class="font-bold text-sm text-slate-700">ประวัติรายจ่าย (แตะแก้ไขรายการเก่าได้)</h3>
@@ -241,7 +249,6 @@
 
     <!-- ==================== TAB 3: เงินกู้ (กู้ยืม & ปล่อยกู้) ==================== -->
     <section id="tab-loan" class="tab-section hidden space-y-4">
-      <!-- สรุปยอดหนี้คงเหลือ & ยอดปล่อยกู้คงค้าง -->
       <div class="grid grid-cols-2 gap-3">
         <div class="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-3.5 text-white shadow-md">
           <p class="text-[11px] text-amber-100">หนี้คงค้าง (เรากู้มา)</p>
@@ -261,7 +268,6 @@
           <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span> บันทึกรายการเงินกู้
         </h3>
 
-        <!-- ประเภทเงินกู้ 4 รูปแบบ -->
         <div>
           <label class="block text-xs font-medium text-slate-500 mb-1.5">ประเภทรายการ *</label>
           <div class="grid grid-cols-2 gap-2">
@@ -319,7 +325,7 @@
         </button>
       </form>
 
-      <!-- สรุปรายบุคคล (เจ้าหนี้ / ลูกหนี้) -->
+      <!-- สรุปรายบุคคล -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
         <h3 class="font-bold text-sm text-slate-700">สรุปยอดคงค้างรายบุคคล (เจ้าหนี้ / ลูกหนี้)</h3>
         <div id="loanContactSummary" class="space-y-2 text-sm"></div>
@@ -342,7 +348,116 @@
       </div>
     </section>
 
-    <!-- ==================== TAB 4: รีพอร์ท ==================== -->
+    <!-- ==================== TAB 4: การลงทุน (โยกเงินจากเงินคงเหลือไปลงทุน) ==================== -->
+    <section id="tab-invest" class="tab-section hidden space-y-4">
+      <div class="grid grid-cols-2 gap-3">
+        <div class="bg-gradient-to-br from-slate-800 to-slate-900 rounded-2xl p-3.5 text-white shadow-md">
+          <p class="text-[11px] text-slate-300">เงินคงเหลือพร้อมโยก</p>
+          <h2 id="investAvailableCash" class="text-xl font-bold mt-1 text-emerald-400">฿0</h2>
+          <p class="text-[10px] text-slate-400 mt-1">รับ - จ่าย - โยกลงทุนสุทธิ</p>
+        </div>
+        <div class="bg-gradient-to-br from-violet-600 to-purple-600 rounded-2xl p-3.5 text-white shadow-md">
+          <p class="text-[11px] text-violet-100">พอร์ตลงทุนสะสมสุทธิ</p>
+          <h2 id="investTotalPortfolio" class="text-xl font-bold mt-1">฿0</h2>
+          <p id="investPortfolioSub" class="text-[10px] text-violet-100 mt-1">โยก ฿0 • ถอน ฿0</p>
+        </div>
+      </div>
+
+      <!-- ฟอร์มโยกเงินไปลงทุน -->
+      <form onsubmit="handleAddTransaction(event, 'invest')" class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-4">
+        <h3 class="font-bold text-slate-800 flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-violet-500"></span> โยกเงินจากเงินคงเหลือไปลงทุน
+        </h3>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">ประเภทรายการ *</label>
+          <div class="grid grid-cols-2 gap-2">
+            <button type="button" data-invtype="invest_in" onclick="selectInvestSubType('invest_in')" class="inv-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-center">
+              📈 โยกเงินไปลงทุน
+            </button>
+            <button type="button" data-invtype="invest_out" onclick="selectInvestSubType('invest_out')" class="inv-sub-btn py-2.5 px-3 rounded-xl text-xs font-semibold border transition text-center">
+              💵 ถอนทุนคืนเข้ากระเป๋า
+            </button>
+          </div>
+          <input type="hidden" id="investSubType" value="invest_in" required />
+        </div>
+
+        <div>
+          <label class="block text-xs font-medium text-slate-500 mb-1.5">ลงทุนของ *</label>
+          <div id="invMemberChips" class="grid grid-cols-4 gap-2"></div>
+          <input type="hidden" id="invMember" value="ส่วนกลาง" required />
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1">
+            <label class="text-xs font-medium text-slate-500">จำนวนเงิน (บาท) *</label>
+            <button type="button" onclick="fillAllAvailableCash()" class="text-[11px] font-semibold text-violet-600 bg-violet-50 px-2 py-0.5 rounded-lg hover:bg-violet-100">
+              โยกเงินคงเหลือทั้งหมด
+            </button>
+          </div>
+          <input type="number" step="0.01" inputmode="decimal" id="invAmount" oninput="checkInvestCashWarning()" required placeholder="0.00"
+            class="w-full text-2xl font-bold text-violet-600 bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          <p id="invCashWarning" class="hidden text-[11px] text-amber-600 font-medium mt-1">
+            ⚠️ ยอดที่กรอกมากกว่าเงินคงเหลือปัจจุบัน (จะทำให้เงินคงเหลือติดลบ)
+          </p>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-slate-500">หมวดหมู่การลงทุน *</label>
+            <button type="button" onclick="openCategoryModal('invest')" class="text-xs text-violet-600 font-semibold">+ เพิ่มหมวดหมู่</button>
+          </div>
+          <div id="invCategoryChips" class="flex flex-wrap gap-2"></div>
+          <input type="hidden" id="invCategory" required />
+        </div>
+
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">วันที่ *</label>
+            <input type="date" id="invDate" required class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-500 mb-1">ชื่อสินทรัพย์ / หมายเหตุ</label>
+            <input type="text" id="invNote" placeholder="เช่น กองทุน K-SET50, ทองคำ" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+          </div>
+        </div>
+
+        <button type="submit" class="w-full py-3.5 bg-violet-600 hover:bg-violet-700 text-white font-bold rounded-xl shadow-md shadow-violet-200 active:scale-[0.98] transition">
+          บันทึกรายการลงทุน
+        </button>
+      </form>
+
+      <!-- สรุปพอร์ตลงทุนแยกตามหมวดหมู่ -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <h3 class="font-bold text-sm text-slate-700">สรุปเงินลงทุนสุทธิแยกตามหมวดหมู่</h3>
+        <div id="investPortfolioSummary" class="space-y-2 text-sm"></div>
+      </div>
+
+      <!-- ประวัติการลงทุนทั้งหมด -->
+      <div class="space-y-2.5">
+        <div class="flex items-center justify-between px-1">
+          <h3 class="font-bold text-sm text-slate-700">ประวัติการลงทุน (แตะแก้ไขรายการเก่าได้)</h3>
+          <span id="invListCount" class="text-xs text-slate-400">0 รายการ</span>
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <select id="invMonthFilter" onchange="renderInvestTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">ทุกเดือน</option>
+          </select>
+          <select id="invMemberFilter" onchange="renderInvestTabList()" class="text-xs bg-white border border-slate-200 rounded-xl px-2.5 py-2 font-medium text-slate-700">
+            <option value="all">สมาชิก: ทุกคน</option>
+            <option value="พ่อ">👨 พ่อ</option>
+            <option value="แม่">👩 แม่</option>
+            <option value="ลูก">🧒 ลูก</option>
+            <option value="ส่วนกลาง">🏠 ส่วนกลาง</option>
+          </select>
+        </div>
+        <input type="text" id="invSearch" oninput="renderInvestTabList()" placeholder="ค้นหาหมวดหมู่ / ชื่อสินทรัพย์..."
+          class="w-full text-xs bg-white border border-slate-200 rounded-xl px-3 py-2 focus:outline-none focus:ring-2 focus:ring-violet-500" />
+        <div id="investRecentList" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: รีพอร์ท ==================== -->
     <section id="tab-report" class="tab-section hidden space-y-4">
       <!-- ตัวกรองช่วงเวลาและสมาชิก -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
@@ -379,7 +494,7 @@
 
         <!-- ตัวกรองสมาชิก -->
         <div>
-          <label class="block text-[11px] font-medium text-slate-500 mb-1">กรองข้อมูลเฉพาะสมาชิก (รายรับ-รายจ่าย):</label>
+          <label class="block text-[11px] font-medium text-slate-500 mb-1">กรองข้อมูลเฉพาะสมาชิก (รายรับ-รายจ่าย-ลงทุน):</label>
           <div class="grid grid-cols-5 gap-1 bg-slate-100 p-1 rounded-xl text-[11px] font-medium">
             <button onclick="setReportMember('all')" id="rmem-all" class="rep-mem-btn py-1.5 rounded-lg transition">ทุกคน</button>
             <button onclick="setReportMember('พ่อ')" id="rmem-พ่อ" class="rep-mem-btn py-1.5 rounded-lg transition">👨 พ่อ</button>
@@ -394,11 +509,12 @@
       <div class="bg-slate-900 rounded-2xl p-4 text-white shadow-md space-y-3">
         <div class="flex justify-between items-center border-b border-slate-700 pb-3">
           <div>
-            <p class="text-xs text-slate-400">ยอดคงเหลือสุทธิ <span id="repMemberLabel" class="text-indigo-300">(ทุกคน)</span></p>
+            <p class="text-xs text-slate-400">เงินสดคงเหลือสุทธิ <span id="repMemberLabel" class="text-indigo-300">(ทุกคน)</span></p>
             <h2 id="repNetBalance" class="text-2xl font-bold mt-0.5">฿0</h2>
+            <p id="repBeforeInvestText" class="text-[11px] text-slate-400 mt-0.5">รับ - จ่าย (ก่อนโยกลงทุน): ฿0</p>
           </div>
           <div class="text-right">
-            <p class="text-[11px] text-slate-400">อัตราการออม</p>
+            <p class="text-[11px] text-slate-400">อัตราการออม/ลงทุน</p>
             <span id="repSavingRate" class="text-sm font-bold text-emerald-400">0%</span>
           </div>
         </div>
@@ -412,7 +528,11 @@
             <p id="repTotalExpense" class="text-base font-bold text-rose-400 mt-0.5">฿0</p>
           </div>
         </div>
-        <div id="repLoanSummaryRow" class="grid grid-cols-2 gap-2 text-[11px] pt-1 text-slate-300">
+        <div class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
+          <div class="bg-violet-500/20 border border-violet-400/20 rounded-lg px-2.5 py-1.5">📈 โยกไปลงทุน: <span id="repInvestIn" class="text-violet-300 font-semibold">฿0</span></div>
+          <div class="bg-emerald-500/20 border border-emerald-400/20 rounded-lg px-2.5 py-1.5">💵 ถอนคืนลงทุน: <span id="repInvestOut" class="text-emerald-300 font-semibold">฿0</span></div>
+        </div>
+        <div id="repLoanSummaryRow" class="grid grid-cols-2 gap-2 text-[11px] text-slate-300">
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📥 กู้ยืมเข้า: <span id="repLoanBorrow" class="text-amber-300 font-semibold">฿0</span></div>
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">💸 จ่ายคืนหนี้: <span id="repLoanRepay" class="text-rose-300 font-semibold">฿0</span></div>
           <div class="bg-white/5 rounded-lg px-2.5 py-1.5">📤 ปล่อยกู้: <span id="repLoanLend" class="text-indigo-300 font-semibold">฿0</span></div>
@@ -420,25 +540,49 @@
         </div>
       </div>
 
-      <!-- สรุปแยกตามสมาชิก (พ่อ / แม่ / ลูก / ส่วนกลาง) -->
-      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
-        <h3 class="font-bold text-sm text-slate-800">สรุปรายรับ - รายจ่าย แยกตามสมาชิก</h3>
-        <div id="memberBreakdownList" class="space-y-2"></div>
-      </div>
-
-      <!-- กราฟสัดส่วนแยกหมวดหมู่ -->
+      <!-- กราฟวงกลม (Pie Chart) เลือกประเภทได้ -->
       <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-3">
-        <div class="flex items-center justify-between">
-          <h3 class="font-bold text-sm text-slate-800">สัดส่วนแยกตามหมวดหมู่</h3>
-          <div class="flex bg-slate-100 p-0.5 rounded-lg text-xs">
-            <button onclick="setChartType('expense')" id="chartBtnExp" class="px-2.5 py-1 rounded-md font-medium transition">รายจ่าย</button>
-            <button onclick="setChartType('income')" id="chartBtnInc" class="px-2.5 py-1 rounded-md font-medium transition">รายรับ</button>
+        <div class="flex items-center justify-between gap-2 flex-wrap">
+          <div>
+            <h3 class="font-bold text-sm text-slate-800">📊 กราฟวงกลมสรุปสัดส่วน</h3>
+            <p id="chartTotalSub" class="text-[11px] text-slate-400">ยอดรวม: ฿0</p>
           </div>
+          <select id="chartModeSelect" onchange="setChartType(this.value)"
+            class="text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+            <option value="expense">🔴 รายจ่าย (ตามหมวดหมู่)</option>
+            <option value="income">🟢 รายรับ (ตามหมวดหมู่)</option>
+            <option value="invest">🟣 การลงทุน (ตามหมวดหมู่)</option>
+            <option value="loan">🟠 เงินกู้ (ตามหมวดหมู่)</option>
+            <option value="expense_member">👥 รายจ่าย (แยกตามสมาชิก)</option>
+            <option value="income_member">👥 รายรับ (แยกตามสมาชิก)</option>
+            <option value="overview">⚖️ ภาพรวม (รับ / จ่าย / ลงทุน)</option>
+          </select>
         </div>
+
+        <!-- ปุ่มกดเลือกประเภทด่วน 1 แตะ -->
+        <div class="flex gap-1.5 overflow-x-auto hide-scrollbar pb-0.5">
+          <button type="button" onclick="setChartType('expense')" id="chartPill-expense" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">รายจ่าย</button>
+          <button type="button" onclick="setChartType('income')" id="chartPill-income" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">รายรับ</button>
+          <button type="button" onclick="setChartType('invest')" id="chartPill-invest" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">ลงทุน</button>
+          <button type="button" onclick="setChartType('loan')" id="chartPill-loan" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">เงินกู้</button>
+          <button type="button" onclick="setChartType('expense_member')" id="chartPill-expense_member" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">จ่ายตามคน</button>
+          <button type="button" onclick="setChartType('income_member')" id="chartPill-income_member" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">รับตามคน</button>
+          <button type="button" onclick="setChartType('overview')" id="chartPill-overview" class="chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border transition">ภาพรวม</button>
+        </div>
+
         <div class="relative h-56 flex items-center justify-center">
           <canvas id="reportChart"></canvas>
           <p id="chartEmptyText" class="hidden text-xs text-slate-400 absolute">ไม่มีข้อมูลสำหรับแสดงกราฟ</p>
         </div>
+
+        <!-- คำอธิบายใต้กราฟพร้อมยอดเงินและ % -->
+        <div id="chartCustomLegend" class="space-y-1.5 pt-2 border-t border-slate-100"></div>
+      </div>
+
+      <!-- สรุปแยกตามสมาชิก (พ่อ / แม่ / ลูก / ส่วนกลาง) -->
+      <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 space-y-2.5">
+        <h3 class="font-bold text-sm text-slate-800">สรุปยอดเงินแยกตามสมาชิก</h3>
+        <div id="memberBreakdownList" class="space-y-2"></div>
       </div>
 
       <!-- รีพอร์ทแยกหมวดหมู่แบบละเอียด (กดดูรายการย่อยได้) -->
@@ -459,6 +603,13 @@
           <div id="breakdownIncome" class="space-y-2"></div>
         </div>
 
+        <div class="border-t border-slate-100 pt-3">
+          <h4 class="text-xs font-bold text-violet-600 mb-2 flex items-center gap-1.5">
+            <span class="w-2 h-2 rounded-full bg-violet-500"></span> หมวดหมู่การลงทุน
+          </h4>
+          <div id="breakdownInvest" class="space-y-2"></div>
+        </div>
+
         <div id="breakdownLoanSection" class="border-t border-slate-100 pt-3">
           <h4 class="text-xs font-bold text-amber-600 mb-2 flex items-center gap-1.5">
             <span class="w-2 h-2 rounded-full bg-amber-500"></span> หมวดหมู่เงินกู้
@@ -477,6 +628,7 @@
             <option value="all">ทุกประเภท</option>
             <option value="income">รายรับ</option>
             <option value="expense">รายจ่าย</option>
+            <option value="invest">การลงทุน</option>
             <option value="loan">เงินกู้</option>
           </select>
         </div>
@@ -486,32 +638,38 @@
 
   </main>
 
-  <!-- Bottom Navigation Bar (Mobile First) -->
+  <!-- Bottom Navigation Bar (5 Tabs - Mobile First) -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-white/95 backdrop-blur border-t border-slate-200 pb-safe shadow-[0_-4px_12px_rgba(0,0,0,0.05)]">
-    <div class="max-w-lg mx-auto grid grid-cols-4 h-16">
-      <button onclick="switchTab('income')" id="nav-income" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+    <div class="max-w-lg mx-auto grid grid-cols-5 h-16">
+      <button onclick="switchTab('income')" id="nav-income" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4" />
         </svg>
-        <span class="text-[11px] font-semibold">รายรับ</span>
+        <span class="text-[10px] font-semibold">รายรับ</span>
       </button>
-      <button onclick="switchTab('expense')" id="nav-expense" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <button onclick="switchTab('expense')" id="nav-expense" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M20 12H4" />
         </svg>
-        <span class="text-[11px] font-semibold">รายจ่าย</span>
+        <span class="text-[10px] font-semibold">รายจ่าย</span>
       </button>
-      <button onclick="switchTab('loan')" id="nav-loan" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <button onclick="switchTab('loan')" id="nav-loan" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M8 7h12m0 0l-4-4m4 4l-4 4m0 6H4m0 0l4 4m-4-4l4-4" />
         </svg>
-        <span class="text-[11px] font-semibold">เงินกู้</span>
+        <span class="text-[10px] font-semibold">เงินกู้</span>
       </button>
-      <button onclick="switchTab('report')" id="nav-report" class="nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition">
+      <button onclick="switchTab('invest')" id="nav-invest" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+        </svg>
+        <span class="text-[10px] font-semibold">ลงทุน</span>
+      </button>
+      <button onclick="switchTab('report')" id="nav-report" class="nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z" />
         </svg>
-        <span class="text-[11px] font-semibold">รีพอร์ท</span>
+        <span class="text-[10px] font-semibold">รีพอร์ท</span>
       </button>
     </div>
   </nav>
@@ -530,11 +688,21 @@
           <select id="editType" onchange="onEditTypeChange()" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
             <option value="income">รายรับ</option>
             <option value="expense">รายจ่าย</option>
+            <option value="invest">การลงทุน</option>
             <option value="loan">เงินกู้</option>
           </select>
         </div>
 
-        <!-- ช่องเลือกสมาชิก (สำหรับรายรับ/รายจ่าย) -->
+        <!-- ช่องเลือกประเภทย่อยการลงทุน -->
+        <div id="editInvestFields" class="hidden bg-violet-50/70 p-3 rounded-xl border border-violet-100">
+          <label class="block text-xs font-medium text-slate-600 mb-1">ประเภทการลงทุน</label>
+          <select id="editInvestSubType" class="w-full text-sm bg-white border border-slate-200 rounded-xl px-3 py-2">
+            <option value="invest_in">📈 โยกเงินไปลงทุน</option>
+            <option value="invest_out">💵 ถอนทุนคืนเข้ากระเป๋า</option>
+          </select>
+        </div>
+
+        <!-- ช่องเลือกสมาชิก (สำหรับรายรับ/รายจ่าย/ลงทุน) -->
         <div id="editMemberFields">
           <label class="block text-xs font-medium text-slate-500 mb-1">รายการของ</label>
           <select id="editMember" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5">
@@ -579,7 +747,7 @@
         </div>
 
         <div>
-          <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ</label>
+          <label class="block text-xs font-medium text-slate-500 mb-1">หมายเหตุ / ชื่อสินทรัพย์</label>
           <input type="text" id="editNote" class="w-full text-sm bg-slate-50 border border-slate-200 rounded-xl px-3 py-2.5" />
         </div>
 
@@ -607,6 +775,7 @@
         <select id="newCatType" onchange="renderCategoryManagerList()" class="text-xs bg-slate-50 border border-slate-200 rounded-xl px-2.5 py-2.5 font-medium">
           <option value="expense">รายจ่าย</option>
           <option value="income">รายรับ</option>
+          <option value="invest">การลงทุน</option>
           <option value="loan">เงินกู้</option>
         </select>
         <input type="text" id="newCatName" required placeholder="ชื่อหมวดหมู่ใหม่..."
@@ -645,9 +814,18 @@
 
   <script>
     // ==========================================
-    // ตั้งค่า URL ของ Google Apps Script ที่นี่ (ถ้าใส่ตรงนี้แล้ว ไม่ต้องกรอกในหน้าเว็บซ้ำ)
+    // ตั้งค่า URL ของ Google Apps Script
     // ==========================================
     const DEFAULT_API_URL = 'https://script.google.com/macros/s/AKfycbwVJ-bHFHDZFee8TqOr-p5iRISBK285z-xQjhIm9chzzMD8PGT3grQsTGB7CovTWmeR/exec';
+
+    const DEFAULT_INVEST_CATEGORIES = [
+      { id: 'DEF_INV_1', type: 'invest', name: 'กองทุนรวม' },
+      { id: 'DEF_INV_2', type: 'invest', name: 'หุ้น' },
+      { id: 'DEF_INV_3', type: 'invest', name: 'ทองคำ' },
+      { id: 'DEF_INV_4', type: 'invest', name: 'สลากออมสิน/ฝากประจำ' },
+      { id: 'DEF_INV_5', type: 'invest', name: 'คริปโต' },
+      { id: 'DEF_INV_6', type: 'invest', name: 'ลงทุนอื่นๆ' }
+    ];
 
     const MEMBERS = [
       { key: 'พ่อ', label: '👨 พ่อ', badge: 'bg-blue-100 text-blue-700' },
@@ -667,7 +845,7 @@
       reportMember: 'all',
       chartType: 'expense',
       chartInstance: null,
-      showAllTabs: { income: false, expense: false, loan: false }
+      showAllTabs: { income: false, expense: false, loan: false, invest: false }
     };
 
     const LOAN_LABELS = {
@@ -675,6 +853,11 @@
       repay: { label: 'จ่ายคืนหนี้', badge: 'bg-rose-100 text-rose-700' },
       lend: { label: 'ปล่อยกู้', badge: 'bg-indigo-100 text-indigo-700' },
       collect: { label: 'รับคืนเงินกู้', badge: 'bg-emerald-100 text-emerald-700' }
+    };
+
+    const INVEST_LABELS = {
+      invest_in: { label: 'โยกไปลงทุน', badge: 'bg-violet-100 text-violet-700' },
+      invest_out: { label: 'ถอนคืนลงทุน', badge: 'bg-emerald-100 text-emerald-700' }
     };
 
     function getTodayISO() {
@@ -702,19 +885,45 @@
       window._toastTimer = setTimeout(() => t.classList.add('hidden'), 2800);
     }
 
+    function getCategoriesByType(type) {
+      const cats = state.categories.filter(c => c.type === type);
+      if (type === 'invest' && cats.length === 0) {
+        return DEFAULT_INVEST_CATEGORIES;
+      }
+      return cats;
+    }
+
+    function getCashSummary() {
+      let totalInc = 0, totalExp = 0, totalInvestIn = 0, totalInvestOut = 0;
+      state.transactions.forEach(t => {
+        if (t.type === 'income') totalInc += t.amount;
+        else if (t.type === 'expense') totalExp += t.amount;
+        else if (t.type === 'invest') {
+          if (t.subType === 'invest_out') totalInvestOut += t.amount;
+          else totalInvestIn += t.amount;
+        }
+      });
+      const netInvested = totalInvestIn - totalInvestOut;
+      const availableCash = totalInc - totalExp - netInvested;
+      return { totalInc, totalExp, totalInvestIn, totalInvestOut, netInvested, availableCash };
+    }
+
     // ==================== INITIALIZATION ====================
     window.addEventListener('DOMContentLoaded', () => {
       const today = getTodayISO();
       document.getElementById('incDate').value = today;
       document.getElementById('expDate').value = today;
       document.getElementById('loanDate').value = today;
+      document.getElementById('invDate').value = today;
       document.getElementById('reportMonth').value = today.substring(0, 7);
       document.getElementById('reportStart').value = today.substring(0, 7) + '-01';
       document.getElementById('reportEnd').value = today;
 
       renderMemberChips('income');
       renderMemberChips('expense');
+      renderMemberChips('invest');
       selectLoanSubType('borrow');
+      selectInvestSubType('invest_in');
       switchTab('income');
       setReportMode('month', false);
       setReportMember('all', false);
@@ -735,7 +944,8 @@
         { id: '3', type: 'expense', name: 'อาหาร/เครื่องดื่ม' },
         { id: '4', type: 'expense', name: 'เดินทาง' },
         { id: '5', type: 'loan', name: 'กู้ยืมทั่วไป' },
-        { id: '6', type: 'loan', name: 'ปล่อยกู้คนรู้จัก' }
+        { id: '6', type: 'loan', name: 'ปล่อยกู้คนรู้จัก' },
+        ...DEFAULT_INVEST_CATEGORIES
       ];
       renderAll();
     }
@@ -795,10 +1005,11 @@
         income: 'text-emerald-600',
         expense: 'text-rose-600',
         loan: 'text-amber-600',
+        invest: 'text-violet-600',
         report: 'text-indigo-600'
       };
       document.querySelectorAll('.nav-btn').forEach(btn => {
-        btn.className = 'nav-btn flex flex-col items-center justify-center gap-1 text-slate-400 transition';
+        btn.className = 'nav-btn flex flex-col items-center justify-center gap-0.5 text-slate-400 transition';
       });
       const activeBtn = document.getElementById(`nav-${tab}`);
       activeBtn.classList.remove('text-slate-400');
@@ -812,24 +1023,26 @@
 
     // ==================== MEMBER & CATEGORY CHIPS ====================
     function renderMemberChips(type) {
-      const containerId = type === 'income' ? 'incMemberChips' : 'expMemberChips';
-      const inputId = type === 'income' ? 'incMember' : 'expMember';
-      const activeClass = type === 'income'
-        ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
-        : 'bg-rose-600 text-white border-rose-600 shadow-sm';
+      const map = {
+        income: { container: 'incMemberChips', input: 'incMember', active: 'bg-emerald-600 text-white border-emerald-600 shadow-sm' },
+        expense: { container: 'expMemberChips', input: 'expMember', active: 'bg-rose-600 text-white border-rose-600 shadow-sm' },
+        invest: { container: 'invMemberChips', input: 'invMember', active: 'bg-violet-600 text-white border-violet-600 shadow-sm' }
+      };
+      const cfg = map[type];
+      if (!cfg) return;
 
-      const currentVal = document.getElementById(inputId).value || 'ส่วนกลาง';
-      document.getElementById(containerId).innerHTML = MEMBERS.map(m => {
+      const currentVal = document.getElementById(cfg.input).value || 'ส่วนกลาง';
+      document.getElementById(cfg.container).innerHTML = MEMBERS.map(m => {
         const isSelected = m.key === currentVal;
         return `<button type="button" onclick="selectMember('${type}', '${m.key}')"
-          class="py-2 px-1 rounded-xl text-[11px] font-bold border transition active:scale-95 text-center ${isSelected ? activeClass : 'bg-slate-50 text-slate-600 border-slate-200'}">
+          class="py-2 px-1 rounded-xl text-[11px] font-bold border transition active:scale-95 text-center ${isSelected ? cfg.active : 'bg-slate-50 text-slate-600 border-slate-200'}">
           ${m.label}
         </button>`;
       }).join('');
     }
 
     function selectMember(type, memberKey) {
-      const inputId = type === 'income' ? 'incMember' : 'expMember';
+      const inputId = type === 'income' ? 'incMember' : (type === 'expense' ? 'expMember' : 'invMember');
       document.getElementById(inputId).value = memberKey;
       renderMemberChips(type);
     }
@@ -837,9 +1050,11 @@
     function renderAll() {
       renderMemberChips('income');
       renderMemberChips('expense');
+      renderMemberChips('invest');
       renderCategoryChips('income', 'incCategoryChips', 'incCategory', 'bg-emerald-600 text-white border-emerald-600');
       renderCategoryChips('expense', 'expCategoryChips', 'expCategory', 'bg-rose-600 text-white border-rose-600');
       renderCategoryChips('loan', 'loanCategoryChips', 'loanCategory', 'bg-amber-600 text-white border-amber-600');
+      renderCategoryChips('invest', 'invCategoryChips', 'invCategory', 'bg-violet-600 text-white border-violet-600');
       renderContactDatalist();
       populateTabMonthFilters();
       renderTabSummariesAndLists();
@@ -850,7 +1065,7 @@
     function renderCategoryChips(type, containerId, inputId, activeClass) {
       const container = document.getElementById(containerId);
       const hiddenInput = document.getElementById(inputId);
-      const cats = state.categories.filter(c => c.type === type);
+      const cats = getCategoriesByType(type);
 
       let currentVal = hiddenInput.value;
       if (!cats.some(c => c.name === currentVal) && cats.length > 0) {
@@ -874,6 +1089,9 @@
       } else if (type === 'expense') {
         document.getElementById('expCategory').value = name;
         renderCategoryChips('expense', 'expCategoryChips', 'expCategory', 'bg-rose-600 text-white border-rose-600');
+      } else if (type === 'invest') {
+        document.getElementById('invCategory').value = name;
+        renderCategoryChips('invest', 'invCategoryChips', 'invCategory', 'bg-violet-600 text-white border-violet-600');
       } else {
         document.getElementById('loanCategory').value = name;
         renderCategoryChips('loan', 'loanCategoryChips', 'loanCategory', 'bg-amber-600 text-white border-amber-600');
@@ -889,6 +1107,41 @@
           btn.className = 'loan-sub-btn py-2.5 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-600 transition text-left';
         }
       });
+    }
+
+    function selectInvestSubType(subType) {
+      document.getElementById('investSubType').value = subType;
+      document.querySelectorAll('.inv-sub-btn').forEach(btn => {
+        if (btn.dataset.invtype === subType) {
+          btn.className = 'inv-sub-btn py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-violet-500 bg-violet-50 text-violet-800 transition text-center shadow-sm';
+        } else {
+          btn.className = 'inv-sub-btn py-2.5 px-3 rounded-xl text-xs font-medium border border-slate-200 bg-slate-50 text-slate-600 transition text-center';
+        }
+      });
+      checkInvestCashWarning();
+    }
+
+    function fillAllAvailableCash() {
+      const { availableCash } = getCashSummary();
+      if (availableCash <= 0) {
+        showToast('ไม่มียอดเงินคงเหลือให้โยก', true);
+        return;
+      }
+      selectInvestSubType('invest_in');
+      document.getElementById('invAmount').value = availableCash;
+      checkInvestCashWarning();
+    }
+
+    function checkInvestCashWarning() {
+      const subType = document.getElementById('investSubType').value;
+      const amt = Number(document.getElementById('invAmount').value || 0);
+      const { availableCash } = getCashSummary();
+      const warnEl = document.getElementById('invCashWarning');
+      if (subType === 'invest_in' && amt > availableCash) {
+        warnEl.classList.remove('hidden');
+      } else {
+        warnEl.classList.add('hidden');
+      }
     }
 
     function fillLoanAction(contactName, subType) {
@@ -909,7 +1162,8 @@
       const configs = [
         { type: 'income', selectId: 'incMonthFilter' },
         { type: 'expense', selectId: 'expMonthFilter' },
-        { type: 'loan', selectId: 'loanMonthFilter' }
+        { type: 'loan', selectId: 'loanMonthFilter' },
+        { type: 'invest', selectId: 'invMonthFilter' }
       ];
       configs.forEach(({ type, selectId }) => {
         const el = document.getElementById(selectId);
@@ -943,10 +1197,9 @@
       document.getElementById('expenseAllTotal').textContent = formatMoney(expAllSum);
       renderExpenseTabList();
 
-      // สรุปเงินกู้ (ทั้งกู้ยืมมา และปล่อยกู้)
+      // สรุปเงินกู้
       const loanList = state.transactions.filter(t => t.type === 'loan');
-      let totalBorrowed = 0, totalRepaid = 0;
-      let totalLent = 0, totalCollected = 0;
+      let totalBorrowed = 0, totalRepaid = 0, totalLent = 0, totalCollected = 0;
       const contactMap = {};
 
       loanList.forEach(t => {
@@ -954,17 +1207,13 @@
         if (!contactMap[contact]) contactMap[contact] = { borrowed: 0, repaid: 0, lent: 0, collected: 0 };
 
         if (t.subType === 'borrow') {
-          totalBorrowed += t.amount;
-          contactMap[contact].borrowed += t.amount;
+          totalBorrowed += t.amount; contactMap[contact].borrowed += t.amount;
         } else if (t.subType === 'repay') {
-          totalRepaid += t.amount;
-          contactMap[contact].repaid += t.amount;
+          totalRepaid += t.amount; contactMap[contact].repaid += t.amount;
         } else if (t.subType === 'lend') {
-          totalLent += t.amount;
-          contactMap[contact].lent += t.amount;
+          totalLent += t.amount; contactMap[contact].lent += t.amount;
         } else if (t.subType === 'collect') {
-          totalCollected += t.amount;
-          contactMap[contact].collected += t.amount;
+          totalCollected += t.amount; contactMap[contact].collected += t.amount;
         }
       });
 
@@ -1005,8 +1254,44 @@
           </div>`;
         }).join('');
       }
-
       renderLoanTabList();
+
+      // สรุปการลงทุน
+      const cashSummary = getCashSummary();
+      const availEl = document.getElementById('investAvailableCash');
+      availEl.textContent = (cashSummary.availableCash < 0 ? '-' : '') + formatMoney(Math.abs(cashSummary.availableCash));
+      availEl.className = `text-xl font-bold mt-1 ${cashSummary.availableCash >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      document.getElementById('investTotalPortfolio').textContent = formatMoney(Math.max(0, cashSummary.netInvested));
+      document.getElementById('investPortfolioSub').textContent = `โยก ${formatMoney(cashSummary.totalInvestIn)} • ถอน ${formatMoney(cashSummary.totalInvestOut)}`;
+
+      const invList = state.transactions.filter(t => t.type === 'invest');
+      const portMap = {};
+      invList.forEach(t => {
+        if (!portMap[t.category]) portMap[t.category] = { inAmt: 0, outAmt: 0 };
+        if (t.subType === 'invest_out') portMap[t.category].outAmt += t.amount;
+        else portMap[t.category].inAmt += t.amount;
+      });
+      const portEl = document.getElementById('investPortfolioSummary');
+      const portEntries = Object.entries(portMap);
+      if (portEntries.length === 0) {
+        portEl.innerHTML = '<p class="text-xs text-slate-400 text-center py-2">ยังไม่มีพอร์ตลงทุน</p>';
+      } else {
+        portEl.innerHTML = portEntries.map(([cat, v]) => {
+          const net = v.inAmt - v.outAmt;
+          return `<div class="flex items-center justify-between py-2 border-b border-slate-50 last:border-0 gap-2">
+            <div>
+              <span class="font-semibold text-slate-700 text-xs block">${escapeHtml(cat)}</span>
+              <span class="text-[10px] text-slate-400">โยก ${formatMoney(v.inAmt)} • ถอน ${formatMoney(v.outAmt)}</span>
+            </div>
+            <span class="text-xs font-bold ${net > 0 ? 'text-violet-600 bg-violet-50' : 'text-slate-500 bg-slate-100'} px-2.5 py-1 rounded-lg">
+              ${formatMoney(Math.max(0, net))}
+            </span>
+          </div>`;
+        }).join('');
+      }
+      renderInvestTabList();
+      checkInvestCashWarning();
     }
 
     function filterTabItems(type, monthFilterId, searchId, memberFilterId = null) {
@@ -1042,6 +1327,12 @@
       const items = filterTabItems('loan', 'loanMonthFilter', 'loanSearch');
       document.getElementById('loanListCount').textContent = `${items.length} รายการ`;
       renderPaginatedList('loanRecentList', items, 'ไม่มีประวัติเงินกู้', 'loan');
+    }
+
+    function renderInvestTabList() {
+      const items = filterTabItems('invest', 'invMonthFilter', 'invSearch', 'invMemberFilter');
+      document.getElementById('invListCount').textContent = `${items.length} รายการ`;
+      renderPaginatedList('investRecentList', items, 'ไม่มีประวัติการลงทุน', 'invest');
     }
 
     function renderPaginatedList(containerId, items, emptyText, tabKey) {
@@ -1090,6 +1381,17 @@
         } else if (t.type === 'expense') {
           colorClass = 'text-rose-600';
           prefix = '-';
+          tagBadge = getMemberBadgeHtml(t.contact);
+        } else if (t.type === 'invest') {
+          const info = INVEST_LABELS[t.subType] || INVEST_LABELS.invest_in;
+          if (t.subType === 'invest_out') {
+            colorClass = 'text-emerald-600';
+            prefix = '+';
+          } else {
+            colorClass = 'text-violet-600';
+            prefix = '→ ';
+          }
+          subBadge = `<span class="text-[10px] px-1.5 py-0.5 rounded font-semibold ${info.badge}">${info.label}</span>`;
           tagBadge = getMemberBadgeHtml(t.contact);
         } else if (t.type === 'loan') {
           const info = LOAN_LABELS[t.subType] || LOAN_LABELS.borrow;
@@ -1147,6 +1449,13 @@
         payload.category = document.getElementById('expCategory').value;
         payload.date = document.getElementById('expDate').value;
         payload.note = document.getElementById('expNote').value.trim();
+      } else if (type === 'invest') {
+        payload.subType = document.getElementById('investSubType').value;
+        payload.contact = document.getElementById('invMember').value || 'ส่วนกลาง';
+        payload.amount = document.getElementById('invAmount').value;
+        payload.category = document.getElementById('invCategory').value;
+        payload.date = document.getElementById('invDate').value;
+        payload.note = document.getElementById('invNote').value.trim();
       } else if (type === 'loan') {
         payload.subType = document.getElementById('loanSubType').value;
         payload.amount = document.getElementById('loanAmount').value;
@@ -1175,6 +1484,10 @@
           } else if (type === 'expense') {
             document.getElementById('expAmount').value = '';
             document.getElementById('expNote').value = '';
+          } else if (type === 'invest') {
+            document.getElementById('invAmount').value = '';
+            document.getElementById('invNote').value = '';
+            checkInvestCashWarning();
           } else {
             document.getElementById('loanAmount').value = '';
             document.getElementById('loanNote').value = '';
@@ -1201,6 +1514,7 @@
       document.getElementById('editDate').value = txn.date;
       document.getElementById('editNote').value = txn.note || '';
       document.getElementById('editSubType').value = txn.subType || 'borrow';
+      document.getElementById('editInvestSubType').value = (txn.subType === 'invest_out') ? 'invest_out' : 'invest_in';
       document.getElementById('editContact').value = txn.contact || '';
 
       const memberSelect = document.getElementById('editMember');
@@ -1218,16 +1532,13 @@
       const type = document.getElementById('editType').value;
       const loanFields = document.getElementById('editLoanFields');
       const memberFields = document.getElementById('editMemberFields');
+      const investFields = document.getElementById('editInvestFields');
 
-      if (type === 'loan') {
-        loanFields.classList.remove('hidden');
-        memberFields.classList.add('hidden');
-      } else {
-        loanFields.classList.add('hidden');
-        memberFields.classList.remove('hidden');
-      }
+      loanFields.classList.toggle('hidden', type !== 'loan');
+      memberFields.classList.toggle('hidden', type === 'loan');
+      investFields.classList.toggle('hidden', type !== 'invest');
 
-      const cats = state.categories.filter(c => c.type === type);
+      const cats = getCategoriesByType(type);
       const selectEl = document.getElementById('editCategory');
       let options = cats.map(c => `<option value="${escapeHtml(c.name)}">${escapeHtml(c.name)}</option>`);
       if (preselectedCat && !cats.some(c => c.name === preselectedCat)) {
@@ -1245,11 +1556,16 @@
       e.preventDefault();
       const id = document.getElementById('editId').value;
       const type = document.getElementById('editType').value;
+
+      let subType = '';
+      if (type === 'loan') subType = document.getElementById('editSubType').value;
+      else if (type === 'invest') subType = document.getElementById('editInvestSubType').value;
+
       const payload = {
         action: 'updateTransaction',
         id,
         type,
-        subType: type === 'loan' ? document.getElementById('editSubType').value : '',
+        subType,
         contact: type === 'loan'
           ? document.getElementById('editContact').value.trim()
           : document.getElementById('editMember').value,
@@ -1320,7 +1636,11 @@
       const cats = state.categories.filter(c => c.type === type);
       const container = document.getElementById('categoryManagerList');
       if (cats.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีหมวดหมู่</p>';
+        if (type === 'invest') {
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">กำลังใช้หมวดหมู่พื้นฐาน (เพิ่มหมวดหมู่เองได้ด้านบน)</p>';
+        } else {
+          container.innerHTML = '<p class="text-xs text-slate-400 text-center py-4">ยังไม่มีหมวดหมู่</p>';
+        }
         return;
       }
       container.innerHTML = cats.map(c => `
@@ -1413,15 +1733,26 @@
 
     function setChartType(type, shouldRender = true) {
       state.chartType = type;
-      const expBtn = document.getElementById('chartBtnExp');
-      const incBtn = document.getElementById('chartBtnInc');
-      if (type === 'expense') {
-        expBtn.className = 'px-2.5 py-1 rounded-md font-bold bg-white text-rose-600 shadow-sm';
-        incBtn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-500';
-      } else {
-        incBtn.className = 'px-2.5 py-1 rounded-md font-bold bg-white text-emerald-600 shadow-sm';
-        expBtn.className = 'px-2.5 py-1 rounded-md font-medium text-slate-500';
+      const selectEl = document.getElementById('chartModeSelect');
+      if (selectEl) selectEl.value = type;
+
+      document.querySelectorAll('.chart-pill').forEach(btn => {
+        btn.className = 'chart-pill px-3 py-1 rounded-full text-[11px] font-semibold whitespace-nowrap border border-slate-200 bg-slate-50 text-slate-500 transition';
+      });
+      const activePill = document.getElementById(`chartPill-${type}`);
+      if (activePill) {
+        const colorMap = {
+          expense: 'border-rose-500 bg-rose-50 text-rose-700',
+          income: 'border-emerald-500 bg-emerald-50 text-emerald-700',
+          invest: 'border-violet-500 bg-violet-50 text-violet-700',
+          loan: 'border-amber-500 bg-amber-50 text-amber-700',
+          expense_member: 'border-indigo-500 bg-indigo-50 text-indigo-700',
+          income_member: 'border-teal-500 bg-teal-50 text-teal-700',
+          overview: 'border-slate-700 bg-slate-800 text-white'
+        };
+        activePill.className = `chart-pill px-3 py-1 rounded-full text-[11px] font-bold whitespace-nowrap border transition ${colorMap[type] || 'border-indigo-500 bg-indigo-50 text-indigo-700'}`;
       }
+
       if (shouldRender) renderReportChart(getFilteredTransactions());
     }
 
@@ -1459,18 +1790,27 @@
 
       const incList = list.filter(t => t.type === 'income');
       const expList = list.filter(t => t.type === 'expense');
+      const invList = list.filter(t => t.type === 'invest');
       const loanList = list.filter(t => t.type === 'loan');
 
       const totalInc = incList.reduce((s, t) => s + t.amount, 0);
       const totalExp = expList.reduce((s, t) => s + t.amount, 0);
-      const net = totalInc - totalExp;
-      const savingRate = totalInc > 0 ? Math.round((net / totalInc) * 100) : 0;
+      const investIn = invList.filter(t => t.subType !== 'invest_out').reduce((s, t) => s + t.amount, 0);
+      const investOut = invList.filter(t => t.subType === 'invest_out').reduce((s, t) => s + t.amount, 0);
+
+      const beforeInvest = totalInc - totalExp;
+      const cashNet = beforeInvest - (investIn - investOut);
+      const savingRate = totalInc > 0 ? Math.round((beforeInvest / totalInc) * 100) : 0;
 
       document.getElementById('repMemberLabel').textContent = state.reportMember === 'all' ? '(ทุกคน)' : `(${state.reportMember})`;
       document.getElementById('repTotalIncome').textContent = formatMoney(totalInc);
       document.getElementById('repTotalExpense').textContent = formatMoney(totalExp);
-      document.getElementById('repNetBalance').textContent = (net < 0 ? '-' : '') + formatMoney(Math.abs(net));
+      document.getElementById('repNetBalance').textContent = (cashNet < 0 ? '-' : '') + formatMoney(Math.abs(cashNet));
+      document.getElementById('repBeforeInvestText').textContent = `รับ - จ่าย (ก่อนโยกลงทุน): ${beforeInvest < 0 ? '-' : ''}${formatMoney(Math.abs(beforeInvest))}`;
       document.getElementById('repSavingRate').textContent = `${savingRate}%`;
+
+      document.getElementById('repInvestIn').textContent = formatMoney(investIn);
+      document.getElementById('repInvestOut').textContent = formatMoney(investOut);
 
       const isAllMember = state.reportMember === 'all';
       document.getElementById('repLoanSummaryRow').classList.toggle('hidden', !isAllMember);
@@ -1485,33 +1825,37 @@
       renderReportChart(list);
       renderCategoryBreakdown('breakdownExpense', expList, 'bg-rose-500', 'text-rose-600');
       renderCategoryBreakdown('breakdownIncome', incList, 'bg-emerald-500', 'text-emerald-600');
+      renderCategoryBreakdown('breakdownInvest', invList, 'bg-violet-500', 'text-violet-600');
       renderCategoryBreakdown('breakdownLoan', loanList, 'bg-amber-500', 'text-amber-600');
       renderReportList(list);
     }
 
     function renderMemberSummaryBreakdown(periodList) {
       const container = document.getElementById('memberBreakdownList');
-      const incExp = periodList.filter(t => t.type === 'income' || t.type === 'expense');
-      if (incExp.length === 0) {
-        container.innerHTML = '<p class="text-xs text-slate-400 py-1">ไม่มีข้อมูลรายรับ-รายจ่ายในช่วงเวลานี้</p>';
+      const items = periodList.filter(t => t.type === 'income' || t.type === 'expense' || t.type === 'invest');
+      if (items.length === 0) {
+        container.innerHTML = '<p class="text-xs text-slate-400 py-1">ไม่มีข้อมูลในช่วงเวลานี้</p>';
         return;
       }
 
       const map = {};
-      MEMBERS.forEach(m => { map[m.key] = { inc: 0, exp: 0, count: 0 }; });
+      MEMBERS.forEach(m => { map[m.key] = { inc: 0, exp: 0, invNet: 0, count: 0 }; });
 
-      incExp.forEach(t => {
+      items.forEach(t => {
         const key = MEMBER_BADGE_MAP[t.contact] ? t.contact : 'ไม่ระบุ';
-        if (!map[key]) map[key] = { inc: 0, exp: 0, count: 0 };
+        if (!map[key]) map[key] = { inc: 0, exp: 0, invNet: 0, count: 0 };
         if (t.type === 'income') map[key].inc += t.amount;
-        else map[key].exp += t.amount;
+        else if (t.type === 'expense') map[key].exp += t.amount;
+        else if (t.type === 'invest') {
+          map[key].invNet += (t.subType === 'invest_out' ? -t.amount : t.amount);
+        }
         map[key].count++;
       });
 
       const entries = Object.entries(map).filter(([k, v]) => MEMBERS.some(m => m.key === k) || v.count > 0);
       container.innerHTML = entries.map(([key, v]) => {
         const info = MEMBER_BADGE_MAP[key] || { label: '❓ ไม่ระบุ', badge: 'bg-slate-100 text-slate-600' };
-        const net = v.inc - v.exp;
+        const net = v.inc - v.exp - v.invNet;
         const isSelected = state.reportMember === key;
         return `
         <div onclick="setReportMember('${key === 'ไม่ระบุ' ? 'all' : key}')" class="flex items-center justify-between p-2.5 rounded-xl border transition cursor-pointer ${isSelected ? 'bg-indigo-50/70 border-indigo-300' : 'bg-slate-50 border-slate-100'}">
@@ -1520,12 +1864,13 @@
             <span class="text-[11px] text-slate-400">(${v.count})</span>
           </div>
           <div class="text-right text-xs">
-            <div class="flex items-center gap-2 justify-end">
+            <div class="flex items-center gap-2 justify-end flex-wrap">
               <span class="text-emerald-600 font-semibold">+${formatMoney(v.inc)}</span>
               <span class="text-rose-600 font-semibold">-${formatMoney(v.exp)}</span>
+              ${v.invNet !== 0 ? `<span class="text-violet-600 font-semibold">📈${formatMoney(v.invNet)}</span>` : ''}
             </div>
             <div class="text-[11px] font-bold ${net >= 0 ? 'text-slate-700' : 'text-rose-600'}">
-              สุทธิ ${net < 0 ? '-' : ''}${formatMoney(Math.abs(net))}
+              คงเหลือ ${net < 0 ? '-' : ''}${formatMoney(Math.abs(net))}
             </div>
           </div>
         </div>`;
@@ -1533,15 +1878,48 @@
     }
 
     function renderReportChart(list) {
-      const targetList = list.filter(t => t.type === state.chartType);
+      const mode = state.chartType;
       const grouped = {};
-      targetList.forEach(t => {
-        grouped[t.category] = (grouped[t.category] || 0) + t.amount;
-      });
-      const labels = Object.keys(grouped);
-      const values = Object.values(grouped);
+      let customPalette = null;
+
+      if (mode === 'expense' || mode === 'income' || mode === 'loan') {
+        list.filter(t => t.type === mode).forEach(t => {
+          grouped[t.category] = (grouped[t.category] || 0) + t.amount;
+        });
+      } else if (mode === 'invest') {
+        list.filter(t => t.type === 'invest' && t.subType !== 'invest_out').forEach(t => {
+          grouped[t.category] = (grouped[t.category] || 0) + t.amount;
+        });
+      } else if (mode === 'expense_member') {
+        list.filter(t => t.type === 'expense').forEach(t => {
+          const k = t.contact || 'ไม่ระบุ';
+          grouped[k] = (grouped[k] || 0) + t.amount;
+        });
+      } else if (mode === 'income_member') {
+        list.filter(t => t.type === 'income').forEach(t => {
+          const k = t.contact || 'ไม่ระบุ';
+          grouped[k] = (grouped[k] || 0) + t.amount;
+        });
+      } else if (mode === 'overview') {
+        const incSum = list.filter(t => t.type === 'income').reduce((s, t) => s + t.amount, 0);
+        const expSum = list.filter(t => t.type === 'expense').reduce((s, t) => s + t.amount, 0);
+        const invSum = list.filter(t => t.type === 'invest' && t.subType !== 'invest_out').reduce((s, t) => s + t.amount, 0);
+        if (incSum > 0) grouped['รายรับรวม'] = incSum;
+        if (expSum > 0) grouped['รายจ่ายรวม'] = expSum;
+        if (invSum > 0) grouped['โยกไปลงทุน'] = invSum;
+        customPalette = { 'รายรับรวม': '#10b981', 'รายจ่ายรวม': '#f43f5e', 'โยกไปลงทุน': '#8b5cf6' };
+      }
+
+      const sortedEntries = Object.entries(grouped).sort((a, b) => b[1] - a[1]);
+      const labels = sortedEntries.map(([k]) => k);
+      const values = sortedEntries.map(([, v]) => v);
+      const total = values.reduce((s, v) => s + v, 0);
+
+      document.getElementById('chartTotalSub').textContent = `ยอดรวม: ${formatMoney(total)}`;
 
       const emptyEl = document.getElementById('chartEmptyText');
+      const legendEl = document.getElementById('chartCustomLegend');
+
       if (state.chartInstance) {
         state.chartInstance.destroy();
         state.chartInstance = null;
@@ -1549,35 +1927,61 @@
 
       if (labels.length === 0) {
         emptyEl.classList.remove('hidden');
+        legendEl.innerHTML = '';
         return;
       }
       emptyEl.classList.add('hidden');
 
       const palette = ['#f43f5e', '#3b82f6', '#10b981', '#f59e0b', '#8b5cf6', '#ec4899', '#06b6d4', '#84cc16', '#6366f1', '#14b8a6'];
+      const colors = labels.map((lbl, i) => (customPalette && customPalette[lbl]) ? customPalette[lbl] : palette[i % palette.length]);
+
       const ctx = document.getElementById('reportChart').getContext('2d');
       state.chartInstance = new Chart(ctx, {
-        type: 'doughnut',
+        type: 'pie',
         data: {
           labels,
           datasets: [{
             data: values,
-            backgroundColor: labels.map((_, i) => palette[i % palette.length]),
+            backgroundColor: colors,
             borderWidth: 2,
-            borderColor: '#ffffff'
+            borderColor: '#ffffff',
+            hoverOffset: 6
           }]
         },
         options: {
           responsive: true,
           maintainAspectRatio: false,
-          cutout: '62%',
           plugins: {
-            legend: {
-              position: 'right',
-              labels: { boxWidth: 10, font: { family: 'Noto Sans Thai', size: 11 } }
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (ctx) => {
+                  const val = ctx.parsed || 0;
+                  const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+                  return ` ${ctx.label}: ${formatMoney(val)} (${pct}%)`;
+                }
+              }
             }
           }
         }
       });
+
+      // สร้างคำอธิบายใต้กราฟให้อ่านง่ายบนมือถือ
+      legendEl.innerHTML = sortedEntries.map(([lbl, val], i) => {
+        const pct = total > 0 ? ((val / total) * 100).toFixed(1) : 0;
+        const dotColor = colors[i];
+        return `
+        <div class="flex items-center justify-between text-xs py-1">
+          <div class="flex items-center gap-2 min-w-0 pr-2">
+            <span class="w-3 h-3 rounded-full shrink-0" style="background-color: ${dotColor}"></span>
+            <span class="font-medium text-slate-700 truncate">${escapeHtml(lbl)}</span>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <span class="font-bold text-slate-800">${formatMoney(val)}</span>
+            <span class="text-[11px] text-slate-500 bg-slate-100 px-1.5 py-0.5 rounded font-semibold w-12 text-right">${pct}%</span>
+          </div>
+        </div>`;
+      }).join('');
     }
 
     function renderCategoryBreakdown(containerId, items, barColor, textColor) {
@@ -1606,6 +2010,7 @@
             <div class="min-w-0 flex-1 pr-2">
               <div class="text-slate-600 truncate">
                 <span class="text-slate-400">${t.date}</span>
+                ${t.subType && INVEST_LABELS[t.subType] ? `• <span class="font-medium">${INVEST_LABELS[t.subType].label}</span>` : ''}
                 ${t.contact ? `• <span class="font-medium">${escapeHtml(t.contact)}</span>` : ''}
                 ${t.note ? `• ${escapeHtml(t.note)}` : ''}
               </div>
@@ -1659,15 +2064,19 @@
         return;
       }
       const header = ['วันที่', 'ประเภท', 'ประเภทย่อย', 'หมวดหมู่', 'จำนวนเงิน', 'สมาชิก/คู่สัญญา', 'หมายเหตุ'];
-      const rows = list.map(t => [
-        t.date,
-        t.type === 'income' ? 'รายรับ' : t.type === 'expense' ? 'รายจ่าย' : 'เงินกู้',
-        t.subType ? (LOAN_LABELS[t.subType]?.label || t.subType) : '',
-        `"${(t.category || '').replace(/"/g, '""')}"`,
-        t.amount,
-        `"${(t.contact || '').replace(/"/g, '""')}"`,
-        `"${(t.note || '').replace(/"/g, '""')}"`
-      ].join(','));
+      const rows = list.map(t => {
+        const typeText = t.type === 'income' ? 'รายรับ' : (t.type === 'expense' ? 'รายจ่าย' : (t.type === 'invest' ? 'การลงทุน' : 'เงินกู้'));
+        const subText = t.subType ? (LOAN_LABELS[t.subType]?.label || INVEST_LABELS[t.subType]?.label || t.subType) : '';
+        return [
+          t.date,
+          typeText,
+          subText,
+          `"${(t.category || '').replace(/"/g, '""')}"`,
+          t.amount,
+          `"${(t.contact || '').replace(/"/g, '""')}"`,
+          `"${(t.note || '').replace(/"/g, '""')}"`
+        ].join(',');
+      });
 
       const csvContent = '\uFEFF' + [header.join(','), ...rows].join('\n');
       const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
